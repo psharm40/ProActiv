@@ -9,8 +9,6 @@ var dbClient = new AmazonDynamoDBClient(Amazon.RegionEndpoint.USEast1);
 var bedrockClient = new AmazonBedrockRuntimeClient(Amazon.RegionEndpoint.USEast1);
 
 // ── PRE-FILTER KEYWORD MAP ──
-// Maps each user journey to its keywords
-// If a log matches none of these, it gets skipped before calling Bedrock
 var journeyKeywords = new Dictionary<string, string[]>
 {
     { "Enrollment",        new[] { "EnrollmentService", "Enroll", "EmployerMapping", "employer mapping", "Enrollment failed" } },
@@ -25,48 +23,151 @@ var journeyKeywords = new Dictionary<string, string[]>
     { "BackgroundJob",     new[] { "JobService", "ScheduledJob", "Scheduled job", "DailyPayrollSync" } }
 };
 
-// ── SINGLE LOG INPUT ──
-// In production this will be passed in by Mariam's Lambda function
-var incomingLog = """
-22:49:20.471|0439743b-0ac9-4361-a917-e09e1a9b54d2||ERROR|Error|Error System.InvalidOperationException: The constraint reference 'string' could not be resolved to a type. Register the constraint type with 'Microsoft.AspNetCore.Routing.RouteOptions.ConstraintMap'.
-at Microsoft.AspNetCore.Routing.DefaultParameterPolicyFactory.Create(RoutePatternParameterPart parameter, String inlineText)
-at Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder.CreateCandidate(Endpoint endpoint, Int32 score)
-at Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder.Build()
-""";
+Console.WriteLine("=== Self-Healing AI Agent — Leg 2 ===");
+Console.WriteLine("Scanning ProActiv-BedrockPayloads for unprocessed records...\n");
 
-// ── CLASSIFY AND SAVE ──
-var result = await ClassifyAndSave(incomingLog, dbClient, bedrockClient, journeyKeywords);
+// ── SCAN ProActiv-BedrockPayloads FOR UNPROCESSED RECORDS ──
+var scanRequest = new ScanRequest
+{
+    TableName = "IncidentRecords",
+    FilterExpression = "attribute_not_exists(#p) OR #p = :unprocessed",
+    ExpressionAttributeNames = new Dictionary<string, string>
+    {
+        { "#p", "processed" }
+    },
+    ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+    {
+        { ":unprocessed", new AttributeValue { S = "false" } }
+    }
+};
 
-if (result != null)
+ScanResponse scanResponse;
+try
 {
-    Console.WriteLine("\n=== Classification Complete ===");
-    Console.WriteLine($"IncidentId:      {result["IncidentId"]}");
-    Console.WriteLine($"Partner:         {result["Partner"]}");
-    Console.WriteLine($"UserJourney:     {result["UserJourney"]}");
-    Console.WriteLine($"ErrorType:       {result["ErrorType"]}");
-    Console.WriteLine($"RootCause:       {result["RootCause"]}");
-    Console.WriteLine($"RecommendedFix:  {result["RecommendedFix"]}");
-    Console.WriteLine($"Status:          {result["Status"]}");
+    scanResponse = await dbClient.ScanAsync(scanRequest);
 }
-else
+catch (Exception ex)
 {
-    Console.WriteLine("\n[FAILED] Log could not be classified or saved.");
+    Console.WriteLine($"[ERROR] Could not scan ProActiv-BedrockPayloads: {ex.Message}");
+    return;
 }
+
+if (scanResponse.Items.Count == 0)
+{
+    Console.WriteLine("No unprocessed records found. Exiting.");
+    return;
+}
+
+Console.WriteLine($"Found {scanResponse.Items.Count} unprocessed record(s). Processing...\n");
+
+// ── PROCESS EACH RECORD ──
+foreach (var item in scanResponse.Items)
+{
+    var recordId = item.ContainsKey("IncidentId") ? item["IncidentId"].S : "unknown";
+    Console.WriteLine($"==================================================");
+    Console.WriteLine($"Processing record: {recordId}");
+    Console.WriteLine($"==================================================");
+
+    // Extract the payload field and parse it
+    if (!item.ContainsKey("payload"))
+    {
+        Console.WriteLine($"[SKIPPED] Record {recordId} has no payload field.");
+        continue;
+    }
+
+    string payloadJson = item["payload"].S;
+    JsonDocument payloadDoc;
+    try
+    {
+        payloadDoc = JsonDocument.Parse(payloadJson);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[SKIPPED] Could not parse payload for record {recordId}: {ex.Message}");
+        continue;
+    }
+
+    var payloadRoot = payloadDoc.RootElement;
+
+    // Extract errorMessage from payload
+    string errorMessage = "";
+    if (payloadRoot.TryGetProperty("errorMessage", out var errorMsgEl))
+        errorMessage = errorMsgEl.GetString() ?? "";
+
+    // Extract surrounding context logs if available
+    string contextLogs = "";
+    if (payloadRoot.TryGetProperty("context", out var contextEl))
+    {
+        if (contextEl.TryGetProperty("surroundingLogs", out var surroundingEl))
+        {
+            var logLines = new List<string>();
+            foreach (var logLine in surroundingEl.EnumerateArray())
+                logLines.Add(logLine.GetString() ?? "");
+            contextLogs = string.Join("\n", logLines);
+        }
+    }
+
+    // Combine error message and context for classification
+    var fullLog = string.IsNullOrEmpty(contextLogs)
+        ? errorMessage
+        : $"{errorMessage}\n\nSurrounding context:\n{contextLogs}";
+
+    Console.WriteLine($"Error message: {errorMessage[..Math.Min(100, errorMessage.Length)]}...");
+
+    // ── CLASSIFY AND SAVE ──
+    var result = await ClassifyAndSave(fullLog, dbClient, bedrockClient, journeyKeywords);
+
+    if (result != null)
+    {
+        Console.WriteLine($"\n=== Classification Complete ===");
+        Console.WriteLine($"IncidentId:      {result["IncidentId"]}");
+        Console.WriteLine($"Partner:         {result["Partner"]}");
+        Console.WriteLine($"UserJourney:     {result["UserJourney"]}");
+        Console.WriteLine($"ErrorType:       {result["ErrorType"]}");
+        Console.WriteLine($"RootCause:       {result["RootCause"]}");
+        Console.WriteLine($"RecommendedFix:  {result["RecommendedFix"]}");
+        Console.WriteLine($"Status:          {result["Status"]}");
+
+        // ── MARK RECORD AS PROCESSED ──
+        await dbClient.UpdateItemAsync(new UpdateItemRequest
+        {
+            TableName = "IncidentRecords",
+            Key = new Dictionary<string, AttributeValue>
+            {
+                { "IncidentId", new AttributeValue { S = recordId } }
+            },
+            UpdateExpression = "SET #p = :processed, processedAt = :time",
+            ExpressionAttributeNames = new Dictionary<string, string>
+            {
+                { "#p", "processed" }
+            },
+            ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+            {
+                { ":processed", new AttributeValue { S = "true" } },
+                { ":time",      new AttributeValue { S = DateTime.UtcNow.ToString("o") } }
+            }
+        });
+        Console.WriteLine($"Record {recordId} marked as processed.");
+    }
+    else
+    {
+        Console.WriteLine($"\n[FAILED] Record {recordId} could not be classified or saved.");
+    }
+}
+
+Console.WriteLine("\n=== All records processed. Done. ===");
 
 // ── CORE FUNCTION ──
-// This is what Mariam's Lambda will eventually call
 async Task<Dictionary<string, string>?> ClassifyAndSave(
     string logText,
     AmazonDynamoDBClient db,
     AmazonBedrockRuntimeClient bedrock,
     Dictionary<string, string[]> keywords)
 {
-    Console.WriteLine("=== Incoming Log ===");
-    Console.WriteLine(logText);
+    Console.WriteLine("\n=== Incoming Log ===");
+    Console.WriteLine(logText[..Math.Min(200, logText.Length)] + "...");
 
     // ── PRE-FILTER STEP ──
-    // Check if the log matches any known user journey keyword
-    // If not, skip it entirely without calling Bedrock
     var matchedJourney = keywords
         .FirstOrDefault(kvp => kvp.Value
             .Any(keyword => logText.Contains(keyword, StringComparison.OrdinalIgnoreCase)));
