@@ -1,184 +1,329 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Self-Healing AI Agent — Incident Dashboard</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; }
-    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
-    .header { margin-bottom: 2rem; }
-    .header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
-    .header p { font-size: 13px; color: #666; }
-    .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
-    .logo-text { font-size: 18px; font-weight: 500; color: #0070f3; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
-    .stat { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; border: 0.5px solid #e0e0e0; }
-    .stat-label { font-size: 12px; color: #666; margin-bottom: 6px; }
-    .stat-value { font-size: 24px; font-weight: 500; }
-    .stat-value.danger { color: #d32f2f; }
-    .filters { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
-    .filters label { font-size: 13px; color: #666; }
-    .filters select { font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 0.5px solid #ccc; background: #fff; color: #1a1a1a; cursor: pointer; }
-    .filters select:hover { border-color: #999; }
-    .table-wrap { overflow-x: auto; border: 0.5px solid #e0e0e0; border-radius: 12px; background: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-    th { text-align: left; padding: 10px 14px; font-weight: 500; font-size: 12px; color: #666; border-bottom: 0.5px solid #e0e0e0; background: #fafafa; }
-    td { padding: 12px 14px; border-bottom: 0.5px solid #f0f0f0; vertical-align: top; word-wrap: break-word; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #fafafa; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
-    .badge-paycor { background: #E6F1FB; color: #0C447C; }
-    .badge-ukg { background: #E1F5EE; color: #085041; }
-    .badge-onshift { background: #EEEDFE; color: #3C3489; }
-    .badge-payload { background: #FCEBEB; color: #791F1F; }
-    .badge-api { background: #FAEEDA; color: #633806; }
-    .badge-data { background: #FAEEDA; color: #633806; }
-    .badge-config { background: #EEEDFE; color: #3C3489; }
-    .badge-open { background: #FCEBEB; color: #791F1F; }
-    .incident-id { font-size: 12px; font-weight: 500; }
-    .incident-date { font-size: 11px; color: #999; margin-top: 2px; }
-    .empty { text-align: center; padding: 3rem; color: #999; font-size: 14px; }
-    .refresh-btn { padding: 6px 14px; border-radius: 6px; border: 0.5px solid #ccc; background: #fff; color: #1a1a1a; cursor: pointer; font-size: 13px; margin-left: auto; }
-    .refresh-btn:hover { background: #f5f5f5; }
-    .filters-row { display: flex; align-items: center; width: 100%; }
-    @media (max-width: 768px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .container { padding: 1rem; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayActiv — Self-Healing AI Agent</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0a2540;
+    --teal:#00c48c;
+    --teal-light:#e6f9f4;
+    --teal-dark:#009e72;
+    --surface:#f7f8fa;
+    --card:#ffffff;
+    --border:#e4e7ec;
+    --text:#1a2332;
+    --muted:#6b7a93;
+    --red:#e53e3e;
+    --red-bg:#fff5f5;
+    --amber:#d97706;
+    --amber-bg:#fffbeb;
+    --blue:#2563eb;
+    --blue-bg:#eff6ff;
+    --green:#059669;
+    --green-bg:#ecfdf5;
+    --purple:#7c3aed;
+    --purple-bg:#f5f3ff;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--surface);color:var(--text);font-size:14px;line-height:1.5}
+  
+  nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;height:56px;gap:2rem}
+  .nav-logo{color:var(--teal);font-size:20px;font-weight:700;letter-spacing:-0.5px}
+  .nav-title{color:rgba(255,255,255,0.7);font-size:13px;border-left:1px solid rgba(255,255,255,0.15);padding-left:1.5rem}
+  .nav-status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--teal)}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+  .container{max-width:1440px;margin:0 auto;padding:1.5rem 2rem}
+
+  .page-header{margin-bottom:1.5rem}
+  .page-header h1{font-size:20px;font-weight:600;color:var(--navy);margin-bottom:4px}
+  .page-header p{font-size:13px;color:var(--muted)}
+
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:1.5rem}
+  .stat{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:1rem 1.25rem}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+  .stat-value{font-size:26px;font-weight:600;color:var(--navy)}
+  .stat-value.red{color:var(--red)}
+  .stat-value.amber{color:var(--amber)}
+  .stat-value.green{color:var(--green)}
+  .stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+  .toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+  .toolbar-label{font-size:12px;color:var(--muted);margin-right:4px}
+  select{font-size:12px;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;outline:none}
+  select:focus{border-color:var(--teal)}
+  .btn{padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:12px;font-weight:500}
+  .btn:hover{background:var(--surface)}
+  .btn-teal{background:var(--teal);color:#fff;border-color:var(--teal-dark)}
+  .btn-teal:hover{background:var(--teal-dark)}
+  .spacer{flex:1}
+
+  .table-wrap{background:var(--card);border:0.5px solid var(--border);border-radius:10px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:10px 16px;font-weight:500;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;border-bottom:0.5px solid var(--border);background:#fafbfc;white-space:nowrap}
+  td{padding:12px 16px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr.incident-row{cursor:pointer;transition:background 0.1s}
+  tr.incident-row:hover td{background:#f8faff}
+  tr.detail-row td{background:#fafbfc;border-bottom:0.5px solid var(--border);padding:0}
+  tr.detail-row.hidden{display:none}
+  .detail-inner{padding:16px 16px 16px 48px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .detail-section label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;display:block;margin-bottom:6px}
+  .detail-section p{font-size:13px;color:var(--text);line-height:1.6}
+  .detail-actions{grid-column:1/-1;display:flex;gap:8px;padding-top:8px;border-top:0.5px solid var(--border)}
+
+  .sev{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
+  .sev-dot{width:6px;height:6px;border-radius:50%}
+  .sev-critical{background:#fff0f0;color:#c53030}.sev-critical .sev-dot{background:#c53030}
+  .sev-high{background:var(--red-bg);color:var(--red)}.sev-high .sev-dot{background:var(--red)}
+  .sev-medium{background:var(--amber-bg);color:var(--amber)}.sev-medium .sev-dot{background:var(--amber)}
+  .sev-low{background:var(--green-bg);color:var(--green)}.sev-low .sev-dot{background:var(--green)}
+
+  .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+  .badge-paycor{background:#EFF6FF;color:#1d4ed8}
+  .badge-ukg{background:var(--teal-light);color:var(--teal-dark)}
+  .badge-onshift{background:var(--purple-bg);color:var(--purple)}
+  .badge-payload{background:var(--red-bg);color:var(--red)}
+  .badge-api{background:var(--amber-bg);color:var(--amber)}
+  .badge-data{background:#FFF7ED;color:#c2410c}
+  .badge-config{background:var(--purple-bg);color:var(--purple)}
+  .badge-open{background:var(--red-bg);color:var(--red)}
+  .badge-resolved{background:var(--green-bg);color:var(--green)}
+
+  .incident-id{font-family:monospace;font-size:12px;color:var(--navy);font-weight:600}
+  .incident-age{font-size:11px;color:var(--muted);margin-top:2px}
+  .journey-text{color:var(--text);font-size:13px}
+  .expand-icon{color:var(--muted);font-size:16px;transition:transform 0.2s;display:inline-block}
+  .expanded .expand-icon{transform:rotate(90deg)}
+
+  .empty{text-align:center;padding:3rem;color:var(--muted);font-size:14px}
+  .resolve-btn{padding:4px 10px;border-radius:4px;border:0.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:11px}
+  .resolve-btn:hover{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+
+  .footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted)}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="logo">
-      <span class="logo-text">payactiv</span>
-    </div>
-    <div class="header">
-      <h1>Self-healing AI agent — incident dashboard</h1>
-      <p>Classified errors from Payactiv partner integrations (Paycor, UKG, OnShift) — powered by Amazon Bedrock (Claude Haiku 4.5)</p>
-    </div>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-label">Total incidents</div>
-        <div class="stat-value" id="total">0</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Open</div>
-        <div class="stat-value danger" id="open">0</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Partners affected</div>
-        <div class="stat-value" id="partners">0</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Journeys affected</div>
-        <div class="stat-value" id="journeys">0</div>
-      </div>
-    </div>
+<nav>
+  <span class="nav-logo">payactiv</span>
+  <span class="nav-title">Self-Healing AI Agent — Incident Dashboard</span>
+  <div class="nav-status">
+    <div class="pulse"></div>
+    Live monitoring
+  </div>
+</nav>
 
-    <div class="filters">
-      <div class="filters-row">
-        <label style="margin-right:8px">Filter by</label>
-        <select id="partnerFilter" onchange="render()">
-          <option value="">All partners</option>
-          <option>Paycor</option>
-          <option>UKG</option>
-          <option>OnShift</option>
-        </select>
-        <select id="journeyFilter" onchange="render()" style="margin-left:8px">
-          <option value="">All journeys</option>
-          <option>Enrollment</option>
-          <option>Login</option>
-          <option>MFA</option>
-          <option>AccountLinking</option>
-          <option>Transaction</option>
-          <option>AddInstruments</option>
-          <option>FundsNotAvailable</option>
-          <option>Payroll</option>
-          <option>Webhook</option>
-          <option>BackgroundJob</option>
-        </select>
-        <select id="errorFilter" onchange="render()" style="margin-left:8px">
-          <option value="">All error types</option>
-          <option value="payload_issue">Payload issue</option>
-          <option value="internal_api_failure">Internal API failure</option>
-          <option value="data_inconsistency">Data inconsistency</option>
-          <option value="configuration_issue">Configuration issue</option>
-        </select>
-        <button class="refresh-btn" onclick="render()" style="margin-left:auto">Refresh</button>
-      </div>
-    </div>
+<div class="container">
+  <div class="page-header">
+    <h1>Active incidents</h1>
+    <p>AI-classified errors from partner integrations — Paycor, UKG Pro, OnShift — powered by Amazon Bedrock (Claude Haiku 4.5)</p>
+  </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:100px">Incident</th>
-            <th style="width:85px">Partner</th>
-            <th style="width:130px">Journey</th>
-            <th style="width:140px">Error type</th>
-            <th style="width:220px">Root cause</th>
-            <th style="width:220px">Recommended fix</th>
-            <th style="width:70px">Status</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total incidents</div>
+      <div class="stat-value" id="s-total">0</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Open</div>
+      <div class="stat-value red" id="s-open">0</div>
+      <div class="stat-sub">Needs attention</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Resolved</div>
+      <div class="stat-value green" id="s-resolved">0</div>
+      <div class="stat-sub">Fixed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Partners affected</div>
+      <div class="stat-value" id="s-partners">0</div>
+      <div class="stat-sub">Paycor, UKG, OnShift</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Journeys affected</div>
+      <div class="stat-value amber" id="s-journeys">0</div>
+      <div class="stat-sub">Unique flows</div>
     </div>
   </div>
 
-  <script>
-    const incidents = [
-      {id:"INC-007",partner:"Paycor",journey:"FundsNotAvailable",errorType:"data_inconsistency",rootCause:"Pay rate is not set for employee EMP-771, preventing the system from calculating available funds.",fix:"Verify that the pay rate for employee EMP-771 is properly synced from the payroll system and configured in the Payactiv database.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-009",partner:"UKG",journey:"Webhook",errorType:"payload_issue",rootCause:"Webhook payload missing required field 'eventType' in HRIS 2.0 census payload.",fix:"Verify UKG webhook configuration includes 'eventType' field in payload and update webhook sender to include all required fields per HRIS 2.0 specification.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-001",partner:"Paycor",journey:"Enrollment",errorType:"payload_issue",rootCause:"The Paycor enrollment payload is missing the required 'EmployeeId' field, which was null in the request.",fix:"Validate that EmployeeId is present and non-null before sending enrollment requests to PayActiv.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-002",partner:"UKG",journey:"Login",errorType:"payload_issue",rootCause:"Invalid credentials were provided during UKG user login, causing authentication to fail with HTTP 401.",fix:"Verify credential validation logic in AuthService.Login and ensure UKG user credentials are correctly formatted.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-003",partner:"Paycor",journey:"MFA",errorType:"internal_api_failure",rootCause:"OTP verification request timed out before user could submit the code, causing the OTP to expire.",fix:"Increase OTP expiration timeout threshold in MFAService configuration.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-004",partner:"OnShift",journey:"AccountLinking",errorType:"data_inconsistency",rootCause:"External account not found for OnShift employee ID EMP-445, resulting in HTTP 404 response.",fix:"Verify that employee EMP-445 exists in the OnShift census sync and that their account was properly created.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-005",partner:"Paycor",journey:"Transaction",errorType:"data_inconsistency",rootCause:"Payment processing failed because the employee's account has insufficient funds available.",fix:"Verify that the employee's available balance is correctly synced from the payroll system.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-006",partner:"Paycor",journey:"AddInstruments",errorType:"payload_issue",rootCause:"The employee submitted an invalid routing number during bank account addition.",fix:"Review the routing number validation logic in InstrumentService.AddBankAccount.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-008",partner:"Paycor",journey:"Payroll",errorType:"configuration_issue",rootCause:"The pay period configuration is missing for Paycor employer EMP-992, preventing the payroll sync.",fix:"Verify and configure the pay period settings for employer EMP-992 in the Paycor integration configuration.",status:"open",createdAt:"2026-07-01"},
-      {id:"INC-0010",partner:"Paycor",journey:"BackgroundJob",errorType:"internal_api_failure",rootCause:"The scheduled DailyPayrollSync job failed to execute due to a database connection timeout.",fix:"Check database connection pool settings and verify database server availability.",status:"open",createdAt:"2026-07-01"},
-    ];
+  <div class="toolbar">
+    <span class="toolbar-label">Filter</span>
+    <select id="f-partner" onchange="render()">
+      <option value="">All partners</option>
+      <option>Paycor</option>
+      <option>UKG</option>
+      <option>OnShift</option>
+    </select>
+    <select id="f-journey" onchange="render()">
+      <option value="">All journeys</option>
+      <option>Enrollment</option>
+      <option>Login</option>
+      <option>MFA</option>
+      <option>AccountLinking</option>
+      <option>Transaction</option>
+      <option>AddInstruments</option>
+      <option>FundsNotAvailable</option>
+      <option>Payroll</option>
+      <option>Webhook</option>
+      <option>BackgroundJob</option>
+    </select>
+    <select id="f-error" onchange="render()">
+      <option value="">All error types</option>
+      <option value="payload_issue">Payload issue</option>
+      <option value="internal_api_failure">Internal API failure</option>
+      <option value="data_inconsistency">Data inconsistency</option>
+      <option value="configuration_issue">Configuration issue</option>
+    </select>
+    <select id="f-severity" onchange="render()">
+      <option value="">All severities</option>
+      <option value="Critical">Critical</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <select id="f-status" onchange="render()">
+      <option value="">All statuses</option>
+      <option value="open">Open</option>
+      <option value="resolved">Resolved</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn" onclick="render()">Refresh</button>
+  </div>
 
-    const partnerClass = {Paycor:"badge-paycor",UKG:"badge-ukg",OnShift:"badge-onshift"};
-    const errorClass = {payload_issue:"badge-payload",internal_api_failure:"badge-api",data_inconsistency:"badge-data",configuration_issue:"badge-config"};
-    const errorLabel = {payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Configuration issue"};
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:32px"></th>
+          <th style="width:110px">Incident</th>
+          <th style="width:80px">Severity</th>
+          <th style="width:90px">Partner</th>
+          <th style="width:140px">Journey</th>
+          <th style="width:140px">Error type</th>
+          <th>Root cause</th>
+          <th style="width:80px">Status</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
 
-    function render() {
-      const p = document.getElementById("partnerFilter").value;
-      const j = document.getElementById("journeyFilter").value;
-      const e = document.getElementById("errorFilter").value;
-      const filtered = incidents.filter(i =>
-        (!p || i.partner === p) && (!j || i.journey === j) && (!e || i.errorType === e)
-      );
-      const tbody = document.getElementById("tbody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty">No incidents match the selected filters.</td></tr>`;
-      } else {
-        tbody.innerHTML = filtered.map(i => `
-          <tr>
-            <td>
-              <div class="incident-id">${i.id}</div>
-              <div class="incident-date">${i.createdAt}</div>
-            </td>
-            <td><span class="badge ${partnerClass[i.partner] || ''}">${i.partner}</span></td>
-            <td>${i.journey}</td>
-            <td><span class="badge ${errorClass[i.errorType] || ''}">${errorLabel[i.errorType] || i.errorType}</span></td>
-            <td>${i.rootCause}</td>
-            <td>${i.fix}</td>
-            <td><span class="badge badge-open">${i.status}</span></td>
-          </tr>`).join("");
-      }
-      document.getElementById("total").textContent = incidents.length;
-      document.getElementById("open").textContent = incidents.filter(i => i.status === "open").length;
-      document.getElementById("partners").textContent = new Set(incidents.map(i => i.partner)).size;
-      document.getElementById("journeys").textContent = new Set(incidents.map(i => i.journey)).size;
-    }
+<div class="footer">Self-Healing AI Agent · Payactiv Engineering · Leg 2 — AI Reasoning &amp; Validation</div>
 
-    render();
-  </script>
+<script>
+const incidents = [
+  {id:"INC-001",partner:"Paycor",journey:"Enrollment",errorType:"payload_issue",severity:"High",rootCause:"The Paycor enrollment payload is missing the required 'EmployeeId' field, which was null in the request.",fix:"Validate that EmployeeId is present and non-null before sending enrollment requests to PayActiv. Check Paycor data mapping to ensure EmployeeId is correctly populated.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-002",partner:"UKG",journey:"Login",errorType:"payload_issue",severity:"High",rootCause:"Invalid credentials were provided during UKG user login, causing authentication to fail with HTTP 401.",fix:"Verify credential validation logic in AuthService.Login and ensure UKG user credentials are correctly formatted and validated against the authentication system.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-003",partner:"Paycor",journey:"MFA",errorType:"internal_api_failure",severity:"Medium",rootCause:"OTP verification request timed out before user could submit the code, causing the OTP to expire and return HTTP 408.",fix:"Increase OTP expiration timeout threshold in MFAService configuration and review timeout handling logic in VerifyOTP method.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-004",partner:"OnShift",journey:"AccountLinking",errorType:"data_inconsistency",severity:"High",rootCause:"External account not found for OnShift employee ID EMP-445, resulting in HTTP 404 response during account linking.",fix:"Verify that employee EMP-445 exists in the OnShift census sync and that their account was properly created in the Payactiv database.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-005",partner:"Paycor",journey:"Transaction",errorType:"data_inconsistency",severity:"Critical",rootCause:"Payment processing failed because the employee's account has insufficient funds available for the requested transaction.",fix:"Verify that the employee's available balance is correctly synced from the payroll system and check if pending transactions are incorrectly reducing available funds.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-006",partner:"Paycor",journey:"AddInstruments",errorType:"payload_issue",severity:"Medium",rootCause:"The employee submitted an invalid routing number during bank account addition, which failed validation in the InstrumentService.",fix:"Review the routing number validation logic in InstrumentService.AddBankAccount and provide clear error messaging to guide users.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-007",partner:"Paycor",journey:"FundsNotAvailable",errorType:"data_inconsistency",severity:"High",rootCause:"Pay rate is not set for employee EMP-771, preventing the system from calculating available funds.",fix:"Verify that the pay rate for employee EMP-771 is properly synced from the payroll system and configured in the Payactiv database.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-008",partner:"Paycor",journey:"Payroll",errorType:"configuration_issue",severity:"High",rootCause:"The pay period configuration is missing for Paycor employer EMP-992, preventing the payroll sync from completing.",fix:"Verify and configure the pay period settings for employer EMP-992 in the Paycor employer mapping and re-trigger the payroll sync.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-009",partner:"UKG",journey:"Webhook",errorType:"payload_issue",severity:"Medium",rootCause:"Webhook payload missing required field 'eventType' in HRIS 2.0 census payload.",fix:"Verify UKG webhook configuration includes 'eventType' field in payload and update webhook sender to include all required fields per HRIS 2.0 specification.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+  {id:"INC-0010",partner:"Paycor",journey:"BackgroundJob",errorType:"internal_api_failure",severity:"Medium",rootCause:"The scheduled DailyPayrollSync job failed to execute due to a database connection timeout.",fix:"Check database connection pool settings, verify database server availability and network connectivity, and review connection timeout thresholds.",status:"open",createdAt:"2026-07-01T18:05:00Z"},
+];
+
+const partnerClass={Paycor:"badge-paycor",UKG:"badge-ukg",OnShift:"badge-onshift"};
+const errorClass={payload_issue:"badge-payload",internal_api_failure:"badge-api",data_inconsistency:"badge-data",configuration_issue:"badge-config"};
+const errorLabel={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Configuration issue"};
+const sevClass={Critical:"sev-critical",High:"sev-high",Medium:"sev-medium",Low:"sev-low"};
+
+function timeAgo(iso){
+  const diff=Math.floor((Date.now()-new Date(iso))/1000);
+  if(diff<60) return `${diff}s ago`;
+  if(diff<3600) return `${Math.floor(diff/60)}m ago`;
+  if(diff<86400) return `${Math.floor(diff/3600)}h ago`;
+  return `${Math.floor(diff/86400)}d ago`;
+}
+
+function resolve(id){
+  const inc=incidents.find(i=>i.id===id);
+  if(inc) inc.status=inc.status==="open"?"resolved":"open";
+  render();
+}
+
+function toggleDetail(id){
+  const row=document.getElementById("detail-"+id);
+  const incRow=document.getElementById("row-"+id);
+  if(!row) return;
+  const hidden=row.classList.contains("hidden");
+  row.classList.toggle("hidden",!hidden);
+  incRow.classList.toggle("expanded",hidden);
+}
+
+function render(){
+  const fp=document.getElementById("f-partner").value;
+  const fj=document.getElementById("f-journey").value;
+  const fe=document.getElementById("f-error").value;
+  const fs=document.getElementById("f-severity").value;
+  const fst=document.getElementById("f-status").value;
+
+  const filtered=incidents.filter(i=>
+    (!fp||i.partner===fp)&&(!fj||i.journey===fj)&&
+    (!fe||i.errorType===fe)&&(!fs||i.severity===fs)&&
+    (!fst||i.status===fst)
+  );
+
+  const sevOrder={Critical:0,High:1,Medium:2,Low:3};
+  filtered.sort((a,b)=>(sevOrder[a.severity]||9)-(sevOrder[b.severity]||9));
+
+  const tbody=document.getElementById("tbody");
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="9" class="empty">No incidents match the selected filters.</td></tr>`;
+  } else {
+    tbody.innerHTML=filtered.map(i=>`
+      <tr class="incident-row" id="row-${i.id}" onclick="toggleDetail('${i.id}')">
+        <td><span class="expand-icon">▶</span></td>
+        <td>
+          <div class="incident-id">${i.id}</div>
+          <div class="incident-age">${timeAgo(i.createdAt)}</div>
+        </td>
+        <td><span class="sev ${sevClass[i.severity]||''}"><span class="sev-dot"></span>${i.severity}</span></td>
+        <td><span class="badge ${partnerClass[i.partner]||''}">${i.partner}</span></td>
+        <td class="journey-text">${i.journey}</td>
+        <td><span class="badge ${errorClass[i.errorType]||''}">${errorLabel[i.errorType]||i.errorType}</span></td>
+        <td style="color:var(--muted);font-size:12px">${i.rootCause.substring(0,80)}${i.rootCause.length>80?'…':''}</td>
+        <td><span class="badge ${i.status==='open'?'badge-open':'badge-resolved'}">${i.status}</span></td>
+        <td onclick="event.stopPropagation()">
+          <button class="resolve-btn" onclick="resolve('${i.id}')">${i.status==='open'?'Resolve':'Reopen'}</button>
+        </td>
+      </tr>
+      <tr class="detail-row hidden" id="detail-${i.id}">
+        <td colspan="9">
+          <div class="detail-inner">
+            <div class="detail-section">
+              <label>Root cause</label>
+              <p>${i.rootCause}</p>
+            </div>
+            <div class="detail-section">
+              <label>Recommended fix</label>
+              <p>${i.fix}</p>
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-teal" onclick="resolve('${i.id}')">${i.status==='open'?'Mark as resolved':'Reopen incident'}</button>
+              <button class="btn" onclick="toggleDetail('${i.id}')">Collapse</button>
+            </div>
+          </div>
+        </td>
+      </tr>`).join("");
+  }
+
+  document.getElementById("s-total").textContent=incidents.length;
+  document.getElementById("s-open").textContent=incidents.filter(i=>i.status==="open").length;
+  document.getElementById("s-resolved").textContent=incidents.filter(i=>i.status==="resolved").length;
+  document.getElementById("s-partners").textContent=new Set(incidents.map(i=>i.partner)).size;
+  document.getElementById("s-journeys").textContent=new Set(incidents.filter(i=>i.status==="open").map(i=>i.journey)).size;
+}
+
+render();
+</script>
 </body>
 </html>
