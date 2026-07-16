@@ -29,7 +29,7 @@ Console.WriteLine("Scanning ProActiv-BedrockPayloads for unprocessed records...\
 // ── SCAN ProActiv-BedrockPayloads FOR UNPROCESSED RECORDS ──
 var scanRequest = new ScanRequest
 {
-    TableName = "IncidentRecords",
+    TableName = "ProActiv-BedrockPayloads",
     FilterExpression = "attribute_not_exists(#p) OR #p = :unprocessed",
     ExpressionAttributeNames = new Dictionary<string, string>
     {
@@ -63,12 +63,11 @@ Console.WriteLine($"Found {scanResponse.Items.Count} unprocessed record(s). Proc
 // ── PROCESS EACH RECORD ──
 foreach (var item in scanResponse.Items)
 {
-    var recordId = item.ContainsKey("IncidentId") ? item["IncidentId"].S : "unknown";
+    var recordId = item.ContainsKey("id") ? item["id"].S : "unknown";
     Console.WriteLine($"==================================================");
     Console.WriteLine($"Processing record: {recordId}");
     Console.WriteLine($"==================================================");
 
-    // Extract the payload field and parse it
     if (!item.ContainsKey("payload"))
     {
         Console.WriteLine($"[SKIPPED] Record {recordId} has no payload field.");
@@ -89,12 +88,10 @@ foreach (var item in scanResponse.Items)
 
     var payloadRoot = payloadDoc.RootElement;
 
-    // Extract errorMessage from payload
     string errorMessage = "";
     if (payloadRoot.TryGetProperty("errorMessage", out var errorMsgEl))
         errorMessage = errorMsgEl.GetString() ?? "";
 
-    // Extract surrounding context logs if available
     string contextLogs = "";
     if (payloadRoot.TryGetProperty("context", out var contextEl))
     {
@@ -107,14 +104,12 @@ foreach (var item in scanResponse.Items)
         }
     }
 
-    // Combine error message and context for classification
     var fullLog = string.IsNullOrEmpty(contextLogs)
         ? errorMessage
         : $"{errorMessage}\n\nSurrounding context:\n{contextLogs}";
 
     Console.WriteLine($"Error message: {errorMessage[..Math.Min(100, errorMessage.Length)]}...");
 
-    // ── CLASSIFY AND SAVE ──
     var result = await ClassifyAndSave(fullLog, dbClient, bedrockClient, journeyKeywords);
 
     if (result != null)
@@ -131,10 +126,10 @@ foreach (var item in scanResponse.Items)
         // ── MARK RECORD AS PROCESSED ──
         await dbClient.UpdateItemAsync(new UpdateItemRequest
         {
-            TableName = "IncidentRecords",
+            TableName = "ProActiv-BedrockPayloads",
             Key = new Dictionary<string, AttributeValue>
             {
-                { "IncidentId", new AttributeValue { S = recordId } }
+                { "id", new AttributeValue { S = recordId } }
             },
             UpdateExpression = "SET #p = :processed, processedAt = :time",
             ExpressionAttributeNames = new Dictionary<string, string>
