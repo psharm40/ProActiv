@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ProActiv — Self-Healing AI Agent</title>
+<title>ProActiv — Incident Dashboard</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -27,31 +27,66 @@
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:var(--text);font-size:14px;line-height:1.5}
 
   nav{background:#fff;border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;height:60px;gap:1.5rem}
-  .nav-brand{display:flex;align-items:center;gap:10px}
-  .nav-logo-pay{color:#0097fa;font-size:22px;font-weight:700;letter-spacing:-0.5px}
-  .nav-logo-activ{color:#0262cf;font-size:22px;font-weight:700;letter-spacing:-0.5px}
+  .nav-logo img{height:28px;display:block}
   .nav-divider{width:1px;height:24px;background:var(--border)}
-  .nav-tool{font-size:13px;color:var(--muted);font-weight:500}
-  .nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--brand)}
-  .pulse{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:pulse 2s infinite}
+  .nav-tool{font-size:13px;color:var(--heading);font-weight:600;letter-spacing:-0.2px}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--brand);font-weight:500}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:pulse 2s infinite;flex-shrink:0}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
 
   .container{max-width:1440px;margin:0 auto;padding:2rem}
 
-  .page-header{margin-bottom:1.5rem}
-  .page-header h1{font-size:22px;font-weight:600;color:var(--heading);margin-bottom:6px}
+  .page-header{margin-bottom:1.75rem}
+  .page-header h1{font-size:22px;font-weight:600;color:var(--heading);margin-bottom:5px}
   .page-header p{font-size:13px;color:var(--muted)}
 
+  /* ── STATS ROW ── */
   .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:1.5rem}
-  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem}
+  .stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem}
   .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:500}
-  .stat-value{font-size:28px;font-weight:600;color:var(--heading)}
+  .stat-value{font-size:28px;font-weight:700;color:var(--heading)}
   .stat-value.red{color:var(--red)}
   .stat-value.amber{color:var(--amber)}
   .stat-value.green{color:var(--green)}
   .stat-value.brand{color:var(--brand)}
   .stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
 
+  /* ── CHARTS ROW ── */
+  .charts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1.5rem}
+  .chart-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .chart-title{font-size:12px;font-weight:600;color:var(--heading);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:1rem}
+
+  /* Partner bars */
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-label{font-size:12px;color:var(--text);width:75px;flex-shrink:0}
+  .bar-track{flex:1;background:var(--surface);border-radius:4px;height:8px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width 0.4s}
+  .bar-fill.paycor{background:var(--brand)}
+  .bar-fill.ukg{background:var(--green)}
+  .bar-fill.onshift{background:var(--purple)}
+  .bar-count{font-size:12px;font-weight:600;color:var(--text);width:20px;text-align:right;flex-shrink:0}
+
+  /* Error type donut */
+  .donut-wrap{display:flex;align-items:center;gap:1.25rem}
+  .donut-svg{flex-shrink:0}
+  .donut-legend{display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text)}
+  .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+  /* Severity breakdown */
+  .sev-bars{display:flex;flex-direction:column;gap:10px}
+  .sev-bar-row{display:flex;align-items:center;gap:10px}
+  .sev-bar-label{font-size:12px;width:60px;flex-shrink:0;font-weight:500}
+  .sev-bar-track{flex:1;background:var(--surface);border-radius:4px;height:10px;overflow:hidden}
+  .sev-bar-fill{height:100%;border-radius:4px}
+  .sev-bar-fill.critical{background:#991b1b}
+  .sev-bar-fill.high{background:var(--red)}
+  .sev-bar-fill.medium{background:var(--amber)}
+  .sev-bar-fill.low{background:var(--green)}
+  .sev-bar-count{font-size:12px;font-weight:600;width:20px;text-align:right;flex-shrink:0}
+
+  /* ── TOOLBAR ── */
   .toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
   .toolbar-label{font-size:12px;color:var(--muted);font-weight:500}
   select{font-size:12px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;outline:none}
@@ -62,6 +97,7 @@
   .btn-primary:hover{background:#0082e0}
   .spacer{flex:1}
 
+  /* ── TABLE ── */
   .table-wrap{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th{text-align:left;padding:10px 16px;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap}
@@ -99,11 +135,10 @@
   .expand-icon{color:var(--muted);font-size:12px;transition:transform 0.2s;display:inline-block}
   .expanded .expand-icon{transform:rotate(90deg)}
   .root-preview{color:var(--muted);font-size:12px}
-
   .resolve-btn{padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:11px;font-weight:500}
   .resolve-btn:hover{background:var(--green-bg);color:var(--green);border-color:var(--green)}
-
   .empty{text-align:center;padding:3rem;color:var(--muted);font-size:14px}
+
   .footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:2rem}
   .footer span{color:var(--brand);font-weight:600}
 </style>
@@ -111,11 +146,11 @@
 <body>
 
 <nav>
-  <div class="nav-brand">
-    <span class="nav-logo-pay">pay</span><span class="nav-logo-activ">activ</span>
+  <div class="nav-logo">
+    <img src="Payactiv-logo-RGB_Blue-trimmed.webp" alt="Payactiv">
   </div>
   <div class="nav-divider"></div>
-  <span class="nav-tool">ProActiv — Self-Healing AI Agent</span>
+  <span class="nav-tool">ProActiv</span>
   <div class="nav-right">
     <div class="pulse"></div>
     Live monitoring
@@ -124,10 +159,11 @@
 
 <div class="container">
   <div class="page-header">
-    <h1>Active incidents</h1>
-    <p>AI-classified errors from partner integrations (Paycor, UKG Pro, OnShift) — powered by Amazon Bedrock (Claude Haiku 4.5). Click any row to expand details.</p>
+    <h1>Incident dashboard</h1>
+    <p>AI-classified errors from partner integrations — powered by Amazon Bedrock (Claude Haiku 4.5). Click any row to expand full details.</p>
   </div>
 
+  <!-- STATS -->
   <div class="stats">
     <div class="stat">
       <div class="stat-label">Total incidents</div>
@@ -156,6 +192,31 @@
     </div>
   </div>
 
+  <!-- CHARTS -->
+  <div class="charts">
+    <!-- Partner distribution -->
+    <div class="chart-card">
+      <div class="chart-title">Incidents by partner</div>
+      <div id="partner-bars"></div>
+    </div>
+
+    <!-- Error type donut -->
+    <div class="chart-card">
+      <div class="chart-title">Error type breakdown</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90" id="donut-svg"></svg>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+
+    <!-- Severity breakdown -->
+    <div class="chart-card">
+      <div class="chart-title">Incidents by severity</div>
+      <div class="sev-bars" id="sev-bars"></div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
   <div class="toolbar">
     <span class="toolbar-label">Filter by</span>
     <select id="f-partner" onchange="render()">
@@ -200,6 +261,7 @@
     <button class="btn" onclick="render()">Refresh</button>
   </div>
 
+  <!-- TABLE -->
   <div class="table-wrap">
     <table>
       <thead>
@@ -267,6 +329,55 @@ function toggleDetail(id){
   incRow.classList.toggle("expanded",hidden);
 }
 
+function drawCharts(){
+  // Partner bars
+  const partnerCounts={Paycor:0,UKG:0,OnShift:0};
+  incidents.forEach(i=>partnerCounts[i.partner]=(partnerCounts[i.partner]||0)+1);
+  const maxP=Math.max(...Object.values(partnerCounts));
+  const partnerColors={Paycor:"paycor",UKG:"ukg",OnShift:"onshift"};
+  document.getElementById("partner-bars").innerHTML=Object.entries(partnerCounts).map(([k,v])=>`
+    <div class="bar-row">
+      <span class="bar-label">${k}</span>
+      <div class="bar-track"><div class="bar-fill ${partnerColors[k]}" style="width:${(v/maxP)*100}%"></div></div>
+      <span class="bar-count">${v}</span>
+    </div>`).join("");
+
+  // Donut chart
+  const errorCounts={payload_issue:0,internal_api_failure:0,data_inconsistency:0,configuration_issue:0};
+  incidents.forEach(i=>errorCounts[i.errorType]=(errorCounts[i.errorType]||0)+1);
+  const donutColors={payload_issue:"#dc2626",internal_api_failure:"#d97706",data_inconsistency:"#c2410c",configuration_issue:"#7c3aed"};
+  const donutLabels={payload_issue:"Payload",internal_api_failure:"API failure",data_inconsistency:"Data issue",configuration_issue:"Config"};
+  const total=Object.values(errorCounts).reduce((a,b)=>a+b,0);
+  let offset=0;
+  const r=32,cx=45,cy=45,stroke=14;
+  const circ=2*Math.PI*r;
+  const paths=Object.entries(errorCounts).map(([k,v])=>{
+    const pct=v/total;
+    const dash=pct*circ;
+    const path=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${donutColors[k]}" stroke-width="${stroke}" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-offset*circ}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset+=pct;
+    return path;
+  }).join("");
+  document.getElementById("donut-svg").innerHTML=paths+`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="#162b4b">${total}</text>`;
+  document.getElementById("donut-legend").innerHTML=Object.entries(errorCounts).map(([k,v])=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${donutColors[k]}"></div>
+      <span>${donutLabels[k]} <strong>(${v})</strong></span>
+    </div>`).join("");
+
+  // Severity bars
+  const sevCounts={Critical:0,High:0,Medium:0,Low:0};
+  incidents.forEach(i=>sevCounts[i.severity]=(sevCounts[i.severity]||0)+1);
+  const maxS=Math.max(...Object.values(sevCounts),1);
+  const sevFillClass={Critical:"critical",High:"high",Medium:"medium",Low:"low"};
+  document.getElementById("sev-bars").innerHTML=Object.entries(sevCounts).map(([k,v])=>`
+    <div class="sev-bar-row">
+      <span class="sev-bar-label" style="color:${k==="Critical"?"#991b1b":k==="High"?"#dc2626":k==="Medium"?"#d97706":"#059669"}">${k}</span>
+      <div class="sev-bar-track"><div class="sev-bar-fill ${sevFillClass[k]}" style="width:${(v/maxS)*100}%"></div></div>
+      <span class="sev-bar-count">${v}</span>
+    </div>`).join("");
+}
+
 function render(){
   const fp=document.getElementById("f-partner").value;
   const fj=document.getElementById("f-journey").value;
@@ -279,7 +390,6 @@ function render(){
     (!fe||i.errorType===fe)&&(!fs||i.severity===fs)&&
     (!fst||i.status===fst)
   );
-
   filtered.sort((a,b)=>(sevOrder[a.severity]||9)-(sevOrder[b.severity]||9));
 
   const tbody=document.getElementById("tbody");
@@ -328,6 +438,8 @@ function render(){
   document.getElementById("s-resolved").textContent=incidents.filter(i=>i.status==="resolved").length;
   document.getElementById("s-partners").textContent=new Set(incidents.map(i=>i.partner)).size;
   document.getElementById("s-journeys").textContent=new Set(incidents.filter(i=>i.status==="open").map(i=>i.journey)).size;
+
+  drawCharts();
 }
 
 render();
