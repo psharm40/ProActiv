@@ -3,115 +3,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PayActiv — Self-Healing AI Agent</title>
+<title>ProActiv — Self-Healing AI Agent</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --navy:#0a2540;
-    --teal:#00c48c;
-    --teal-light:#e6f9f4;
-    --teal-dark:#009e72;
-    --surface:#f7f8fa;
+    --brand:#0097fa;
+    --heading:#0262cf;
+    --text:#162b4b;
+    --muted:#5a7093;
+    --border:#dce6f0;
+    --surface:#f4f7fb;
     --card:#ffffff;
-    --border:#e4e7ec;
-    --text:#1a2332;
-    --muted:#6b7a93;
-    --red:#e53e3e;
-    --red-bg:#fff5f5;
+    --red:#dc2626;
+    --red-bg:#fef2f2;
     --amber:#d97706;
     --amber-bg:#fffbeb;
-    --blue:#2563eb;
-    --blue-bg:#eff6ff;
     --green:#059669;
     --green-bg:#ecfdf5;
     --purple:#7c3aed;
     --purple-bg:#f5f3ff;
+    --brand-light:#e8f5ff;
   }
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--surface);color:var(--text);font-size:14px;line-height:1.5}
-  
-  nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;height:56px;gap:2rem}
-  .nav-logo{color:var(--teal);font-size:20px;font-weight:700;letter-spacing:-0.5px}
-  .nav-title{color:rgba(255,255,255,0.7);font-size:13px;border-left:1px solid rgba(255,255,255,0.15);padding-left:1.5rem}
-  .nav-status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--teal)}
-  .pulse{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:var(--text);font-size:14px;line-height:1.5}
 
-  .container{max-width:1440px;margin:0 auto;padding:1.5rem 2rem}
+  nav{background:#fff;border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;height:60px;gap:1.5rem}
+  .nav-brand{display:flex;align-items:center;gap:10px}
+  .nav-logo-pay{color:#0097fa;font-size:22px;font-weight:700;letter-spacing:-0.5px}
+  .nav-logo-activ{color:#0262cf;font-size:22px;font-weight:700;letter-spacing:-0.5px}
+  .nav-divider{width:1px;height:24px;background:var(--border)}
+  .nav-tool{font-size:13px;color:var(--muted);font-weight:500}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--brand)}
+  .pulse{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  .container{max-width:1440px;margin:0 auto;padding:2rem}
 
   .page-header{margin-bottom:1.5rem}
-  .page-header h1{font-size:20px;font-weight:600;color:var(--navy);margin-bottom:4px}
+  .page-header h1{font-size:22px;font-weight:600;color:var(--heading);margin-bottom:6px}
   .page-header p{font-size:13px;color:var(--muted)}
 
   .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:1.5rem}
-  .stat{background:var(--card);border:0.5px solid var(--border);border-radius:10px;padding:1rem 1.25rem}
-  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
-  .stat-value{font-size:26px;font-weight:600;color:var(--navy)}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:500}
+  .stat-value{font-size:28px;font-weight:600;color:var(--heading)}
   .stat-value.red{color:var(--red)}
   .stat-value.amber{color:var(--amber)}
   .stat-value.green{color:var(--green)}
+  .stat-value.brand{color:var(--brand)}
   .stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
 
   .toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
-  .toolbar-label{font-size:12px;color:var(--muted);margin-right:4px}
-  select{font-size:12px;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;outline:none}
-  select:focus{border-color:var(--teal)}
-  .btn{padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:12px;font-weight:500}
+  .toolbar-label{font-size:12px;color:var(--muted);font-weight:500}
+  select{font-size:12px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;outline:none}
+  select:focus{border-color:var(--brand)}
+  .btn{padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:12px;font-weight:500}
   .btn:hover{background:var(--surface)}
-  .btn-teal{background:var(--teal);color:#fff;border-color:var(--teal-dark)}
-  .btn-teal:hover{background:var(--teal-dark)}
+  .btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn-primary:hover{background:#0082e0}
   .spacer{flex:1}
 
-  .table-wrap{background:var(--card);border:0.5px solid var(--border);border-radius:10px;overflow:hidden}
+  .table-wrap{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;padding:10px 16px;font-weight:500;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;border-bottom:0.5px solid var(--border);background:#fafbfc;white-space:nowrap}
-  td{padding:12px 16px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+  th{text-align:left;padding:10px 16px;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap}
+  td{padding:13px 16px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
   tr:last-child td{border-bottom:none}
   tr.incident-row{cursor:pointer;transition:background 0.1s}
-  tr.incident-row:hover td{background:#f8faff}
-  tr.detail-row td{background:#fafbfc;border-bottom:0.5px solid var(--border);padding:0}
+  tr.incident-row:hover td{background:var(--brand-light)}
+  tr.detail-row td{background:var(--surface);padding:0}
   tr.detail-row.hidden{display:none}
-  .detail-inner{padding:16px 16px 16px 48px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .detail-section label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;display:block;margin-bottom:6px}
-  .detail-section p{font-size:13px;color:var(--text);line-height:1.6}
-  .detail-actions{grid-column:1/-1;display:flex;gap:8px;padding-top:8px;border-top:0.5px solid var(--border)}
+  .detail-inner{padding:20px 20px 20px 52px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .detail-section label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;display:block;margin-bottom:8px}
+  .detail-section p{font-size:13px;color:var(--text);line-height:1.7}
+  .detail-actions{grid-column:1/-1;display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border)}
 
   .sev{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
-  .sev-dot{width:6px;height:6px;border-radius:50%}
-  .sev-critical{background:#fff0f0;color:#c53030}.sev-critical .sev-dot{background:#c53030}
-  .sev-high{background:var(--red-bg);color:var(--red)}.sev-high .sev-dot{background:var(--red)}
+  .sev-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .sev-critical{background:#fef2f2;color:#991b1b}.sev-critical .sev-dot{background:#991b1b}
+  .sev-high{background:#fef2f2;color:var(--red)}.sev-high .sev-dot{background:var(--red)}
   .sev-medium{background:var(--amber-bg);color:var(--amber)}.sev-medium .sev-dot{background:var(--amber)}
   .sev-low{background:var(--green-bg);color:var(--green)}.sev-low .sev-dot{background:var(--green)}
 
   .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
-  .badge-paycor{background:#EFF6FF;color:#1d4ed8}
-  .badge-ukg{background:var(--teal-light);color:var(--teal-dark)}
+  .badge-paycor{background:var(--brand-light);color:#0262cf}
+  .badge-ukg{background:#ecfdf5;color:#065f46}
   .badge-onshift{background:var(--purple-bg);color:var(--purple)}
-  .badge-payload{background:var(--red-bg);color:var(--red)}
+  .badge-payload{background:#fef2f2;color:var(--red)}
   .badge-api{background:var(--amber-bg);color:var(--amber)}
-  .badge-data{background:#FFF7ED;color:#c2410c}
+  .badge-data{background:#fff7ed;color:#c2410c}
   .badge-config{background:var(--purple-bg);color:var(--purple)}
-  .badge-open{background:var(--red-bg);color:var(--red)}
+  .badge-open{background:#fef2f2;color:var(--red)}
   .badge-resolved{background:var(--green-bg);color:var(--green)}
 
-  .incident-id{font-family:monospace;font-size:12px;color:var(--navy);font-weight:600}
+  .incident-id{font-family:'Courier New',monospace;font-size:12px;color:var(--heading);font-weight:700}
   .incident-age{font-size:11px;color:var(--muted);margin-top:2px}
-  .journey-text{color:var(--text);font-size:13px}
-  .expand-icon{color:var(--muted);font-size:16px;transition:transform 0.2s;display:inline-block}
+  .expand-icon{color:var(--muted);font-size:12px;transition:transform 0.2s;display:inline-block}
   .expanded .expand-icon{transform:rotate(90deg)}
+  .root-preview{color:var(--muted);font-size:12px}
 
-  .empty{text-align:center;padding:3rem;color:var(--muted);font-size:14px}
-  .resolve-btn{padding:4px 10px;border-radius:4px;border:0.5px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:11px}
+  .resolve-btn{padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:11px;font-weight:500}
   .resolve-btn:hover{background:var(--green-bg);color:var(--green);border-color:var(--green)}
 
-  .footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted)}
+  .empty{text-align:center;padding:3rem;color:var(--muted);font-size:14px}
+  .footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:2rem}
+  .footer span{color:var(--brand);font-weight:600}
 </style>
 </head>
 <body>
 
 <nav>
-  <span class="nav-logo">payactiv</span>
-  <span class="nav-title">Self-Healing AI Agent — Incident Dashboard</span>
-  <div class="nav-status">
+  <div class="nav-brand">
+    <span class="nav-logo-pay">pay</span><span class="nav-logo-activ">activ</span>
+  </div>
+  <div class="nav-divider"></div>
+  <span class="nav-tool">ProActiv — Self-Healing AI Agent</span>
+  <div class="nav-right">
     <div class="pulse"></div>
     Live monitoring
   </div>
@@ -120,13 +125,13 @@
 <div class="container">
   <div class="page-header">
     <h1>Active incidents</h1>
-    <p>AI-classified errors from partner integrations — Paycor, UKG Pro, OnShift — powered by Amazon Bedrock (Claude Haiku 4.5)</p>
+    <p>AI-classified errors from partner integrations (Paycor, UKG Pro, OnShift) — powered by Amazon Bedrock (Claude Haiku 4.5). Click any row to expand details.</p>
   </div>
 
   <div class="stats">
     <div class="stat">
       <div class="stat-label">Total incidents</div>
-      <div class="stat-value" id="s-total">0</div>
+      <div class="stat-value brand" id="s-total">0</div>
       <div class="stat-sub">All time</div>
     </div>
     <div class="stat">
@@ -142,17 +147,17 @@
     <div class="stat">
       <div class="stat-label">Partners affected</div>
       <div class="stat-value" id="s-partners">0</div>
-      <div class="stat-sub">Paycor, UKG, OnShift</div>
+      <div class="stat-sub">Paycor · UKG · OnShift</div>
     </div>
     <div class="stat">
       <div class="stat-label">Journeys affected</div>
       <div class="stat-value amber" id="s-journeys">0</div>
-      <div class="stat-sub">Unique flows</div>
+      <div class="stat-sub">Unique flows impacted</div>
     </div>
   </div>
 
   <div class="toolbar">
-    <span class="toolbar-label">Filter</span>
+    <span class="toolbar-label">Filter by</span>
     <select id="f-partner" onchange="render()">
       <option value="">All partners</option>
       <option>Paycor</option>
@@ -201,13 +206,13 @@
         <tr>
           <th style="width:32px"></th>
           <th style="width:110px">Incident</th>
-          <th style="width:80px">Severity</th>
+          <th style="width:90px">Severity</th>
           <th style="width:90px">Partner</th>
           <th style="width:140px">Journey</th>
-          <th style="width:140px">Error type</th>
+          <th style="width:150px">Error type</th>
           <th>Root cause</th>
-          <th style="width:80px">Status</th>
-          <th style="width:70px">Action</th>
+          <th style="width:85px">Status</th>
+          <th style="width:80px">Action</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -215,7 +220,9 @@
   </div>
 </div>
 
-<div class="footer">Self-Healing AI Agent · Payactiv Engineering · Leg 2 — AI Reasoning &amp; Validation</div>
+<div class="footer">
+  <span>ProActiv</span> — Self-Healing AI Agent &nbsp;·&nbsp; Payactiv Engineering &nbsp;·&nbsp; Leg 2: AI Reasoning &amp; Validation
+</div>
 
 <script>
 const incidents = [
@@ -235,13 +242,14 @@ const partnerClass={Paycor:"badge-paycor",UKG:"badge-ukg",OnShift:"badge-onshift
 const errorClass={payload_issue:"badge-payload",internal_api_failure:"badge-api",data_inconsistency:"badge-data",configuration_issue:"badge-config"};
 const errorLabel={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Configuration issue"};
 const sevClass={Critical:"sev-critical",High:"sev-high",Medium:"sev-medium",Low:"sev-low"};
+const sevOrder={Critical:0,High:1,Medium:2,Low:3};
 
 function timeAgo(iso){
   const diff=Math.floor((Date.now()-new Date(iso))/1000);
-  if(diff<60) return `${diff}s ago`;
-  if(diff<3600) return `${Math.floor(diff/60)}m ago`;
-  if(diff<86400) return `${Math.floor(diff/3600)}h ago`;
-  return `${Math.floor(diff/86400)}d ago`;
+  if(diff<60) return diff+"s ago";
+  if(diff<3600) return Math.floor(diff/60)+"m ago";
+  if(diff<86400) return Math.floor(diff/3600)+"h ago";
+  return Math.floor(diff/86400)+"d ago";
 }
 
 function resolve(id){
@@ -272,7 +280,6 @@ function render(){
     (!fst||i.status===fst)
   );
 
-  const sevOrder={Critical:0,High:1,Medium:2,Low:3};
   filtered.sort((a,b)=>(sevOrder[a.severity]||9)-(sevOrder[b.severity]||9));
 
   const tbody=document.getElementById("tbody");
@@ -288,12 +295,12 @@ function render(){
         </td>
         <td><span class="sev ${sevClass[i.severity]||''}"><span class="sev-dot"></span>${i.severity}</span></td>
         <td><span class="badge ${partnerClass[i.partner]||''}">${i.partner}</span></td>
-        <td class="journey-text">${i.journey}</td>
+        <td>${i.journey}</td>
         <td><span class="badge ${errorClass[i.errorType]||''}">${errorLabel[i.errorType]||i.errorType}</span></td>
-        <td style="color:var(--muted);font-size:12px">${i.rootCause.substring(0,80)}${i.rootCause.length>80?'…':''}</td>
-        <td><span class="badge ${i.status==='open'?'badge-open':'badge-resolved'}">${i.status}</span></td>
+        <td class="root-preview">${i.rootCause.substring(0,90)}${i.rootCause.length>90?"…":""}</td>
+        <td><span class="badge ${i.status==="open"?"badge-open":"badge-resolved"}">${i.status}</span></td>
         <td onclick="event.stopPropagation()">
-          <button class="resolve-btn" onclick="resolve('${i.id}')">${i.status==='open'?'Resolve':'Reopen'}</button>
+          <button class="resolve-btn" onclick="resolve('${i.id}')">${i.status==="open"?"Resolve":"Reopen"}</button>
         </td>
       </tr>
       <tr class="detail-row hidden" id="detail-${i.id}">
@@ -308,7 +315,7 @@ function render(){
               <p>${i.fix}</p>
             </div>
             <div class="detail-actions">
-              <button class="btn btn-teal" onclick="resolve('${i.id}')">${i.status==='open'?'Mark as resolved':'Reopen incident'}</button>
+              <button class="btn btn-primary" onclick="resolve('${i.id}')">${i.status==="open"?"Mark as resolved":"Reopen incident"}</button>
               <button class="btn" onclick="toggleDetail('${i.id}')">Collapse</button>
             </div>
           </div>
