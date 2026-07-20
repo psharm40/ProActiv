@@ -1,0 +1,166 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ProActiv Self-Healing AI Agent - Lambda functions, IAM roles, and DynamoDB Stream trigger
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: us.anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: Bedrock model ID for Claude Haiku
+
+Resources:
+
+  # ── IAM EXECUTION ROLE ──
+  ProActivLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ProActiv-LambdaExecutionRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ProActivLambdaPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+
+              # CloudWatch Logs — write Lambda execution logs
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:*:*:*
+
+              # CloudWatch Logs — read from plug/stag log group (Leg 1)
+              - Effect: Allow
+                Action:
+                  - logs:GetLogEvents
+                  - logs:FilterLogEvents
+                  - logs:DescribeLogStreams
+                Resource: arn:aws:logs:us-east-1:153132497599:log-group:/payactiv/plug/stag:*
+
+              # Bedrock — invoke Claude Haiku (Leg 2)
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: '*'
+
+              # DynamoDB — write to ProActiv-ErrorContext and ProActiv-BedrockPayloads (Leg 1)
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                Resource:
+                  - arn:aws:dynamodb:us-east-1:153132497599:table/ProActiv-ErrorContext
+                  - arn:aws:dynamodb:us-east-1:153132497599:table/ProActiv-BedrockPayloads
+
+              # DynamoDB — read stream from ProActiv-BedrockPayloads (Leg 2 trigger)
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetRecords
+                  - dynamodb:GetShardIterator
+                  - dynamodb:DescribeStream
+                  - dynamodb:ListStreams
+                Resource: arn:aws:dynamodb:us-east-1:153132497599:table/ProActiv-BedrockPayloads/stream/*
+
+              # DynamoDB — write classified incidents and update processed flag (Leg 2)
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:GetItem
+                  - dynamodb:Scan
+                Resource: arn:aws:dynamodb:us-east-1:153132497599:table/IncidentRecords
+
+              # SES — send email alerts
+              - Effect: Allow
+                Action:
+                  - ses:SendEmail
+                Resource: '*'
+
+  # ── LEG 1 LAMBDA (Mariam - Python) ──
+  ProActivLeg1Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: ProActiv-Leg1-LogDetection
+      Description: Detects errors from CloudWatch plug/stag log group and pushes to DynamoDB for Leg 2 classification
+      Runtime: python3.11
+      Handler: lambda_function.lambda_handler
+      Role: !GetAtt ProActivLambdaRole.Arn
+      Timeout: 60
+      MemorySize: 256
+      Environment:
+        Variables:
+          DYNAMODB_TABLE: ProActiv-ErrorContext
+          BEDROCK_PAYLOAD_TABLE: ProActiv-BedrockPayloads
+          CONTEXT_WINDOW_SECONDS: '30'
+      Code:
+        ZipFile: |
+          # Placeholder — replace with Leg 1 deployment package
+          def lambda_handler(event, context):
+              return {'statusCode': 200}
+
+  # ── LEG 1 CLOUDWATCH PERMISSION ──
+  ProActivLeg1CWPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ProActivLeg1Function
+      Action: lambda:InvokeFunction
+      Principal: logs.amazonaws.com
+      SourceArn: arn:aws:logs:us-east-1:153132497599:log-group:/payactiv/plug/stag:*
+
+  # ── LEG 1 CLOUDWATCH SUBSCRIPTION FILTER ──
+  ProActivSubscriptionFilter:
+    Type: AWS::Logs::SubscriptionFilter
+    DependsOn: ProActivLeg1CWPermission
+    Properties:
+      LogGroupName: /payactiv/plug/stag
+      FilterName: ProActiv-Leg1-ErrorFilter
+      FilterPattern: '?ERROR ?Exception ?Failed ?Timeout ?500 ?NullReferenceException ?StackTrace'
+      DestinationArn: !GetAtt ProActivLeg1Function.Arn
+
+  # ── LEG 2 LAMBDA (Poorvi - C#) ──
+  ProActivLeg2Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: ProActiv-Leg2-Classification
+      Description: Reads detected errors from DynamoDB, classifies with Bedrock Claude Haiku, validates output, and saves to IncidentRecords
+      Runtime: dotnet8
+      Handler: SentinelLearning::SentinelLearning.Function::FunctionHandler
+      Role: !GetAtt ProActivLambdaRole.Arn
+      Timeout: 120
+      MemorySize: 512
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          INCIDENT_TABLE: IncidentRecords
+          PAYLOAD_TABLE: ProActiv-BedrockPayloads
+      Code:
+        ZipFile: |
+          # Placeholder — replace with Leg 2 deployment package
+
+  # ── LEG 2 DYNAMODB STREAM TRIGGER ──
+  ProActivLeg2StreamTrigger:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: arn:aws:dynamodb:us-east-1:153132497599:table/ProActiv-BedrockPayloads/stream/latest
+      FunctionName: !Ref ProActivLeg2Function
+      StartingPosition: LATEST
+      BatchSize: 10
+      BisectBatchOnFunctionError: true
+
+Outputs:
+  Leg1FunctionArn:
+    Description: ARN of Leg 1 Lambda function
+    Value: !GetAtt ProActivLeg1Function.Arn
+
+  Leg2FunctionArn:
+    Description: ARN of Leg 2 Lambda function
+    Value: !GetAtt ProActivLeg2Function.Arn
+
+  ExecutionRoleArn:
+    Description: ARN of the shared Lambda execution role
+    Value: !GetAtt ProActivLambdaRole.Arn
