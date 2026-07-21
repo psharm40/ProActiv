@@ -2,6 +2,8 @@
 using Amazon.DynamoDBv2.Model;
 using Amazon.BedrockRuntime;
 using Amazon.BedrockRuntime.Model;
+using Amazon.SimpleEmail;
+using Amazon.SimpleEmail.Model;
 using System.Text.Json;
 using System.Net.Http;
 using System.Text;
@@ -14,8 +16,9 @@ var httpClient = new HttpClient();
 // ── GCHAT WEBHOOK (replace with real URL once space is created) ──
 const string GCHAT_WEBHOOK = "https://chat.googleapis.com/v1/spaces/PLACEHOLDER/messages?key=PLACEHOLDER";
 
-// ── ALERT EMAIL (replace with real distribution list) ──
-const string ALERT_EMAIL = "proactiv-alerts@payactiv.com";
+// ── ALERT EMAIL ──
+const string ALERT_TO_EMAIL = "psharma@payactiv.com";
+const string ALERT_FROM_EMAIL = "psharma@payactiv.com";
 
 // ── PRE-FILTER KEYWORD MAP ──
 var journeyKeywords = new Dictionary<string, string[]>
@@ -374,8 +377,9 @@ async Task<Dictionary<string, string>?> ClassifyAndSave(
     // ── ALERTING — notify on Critical or High severity ──
     if (severity == "Critical" || severity == "High")
     {
-        Console.WriteLine($"\n=== Sending alert for {severity} severity incident... ===");
+        Console.WriteLine($"\n=== Sending alerts for {severity} severity incident... ===");
         await SendGchatAlert(record, http);
+        await SendEmailAlert(record);
     }
 
     return record;
@@ -414,5 +418,64 @@ async Task SendGchatAlert(Dictionary<string, string> record, HttpClient http)
     catch (Exception ex)
     {
         Console.WriteLine($"[ALERT WARNING] Could not send Gchat notification: {ex.Message}");
+    }
+}
+
+// ── EMAIL ALERT ──
+async Task SendEmailAlert(Dictionary<string, string> record)
+{
+    var sesClient = new AmazonSimpleEmailServiceClient(Amazon.RegionEndpoint.USEast1);
+    var severityLabel = record["Severity"] == "Critical" ? "🔴 CRITICAL" : "🟠 HIGH";
+
+    var subject = $"[ProActiv Alert] {severityLabel} — {record["UserJourney"]} incident detected ({record["Partner"]})";
+
+    var body = $"""
+    ProActiv — Self-Healing AI Agent
+    ─────────────────────────────────────
+
+    A {record["Severity"]} severity incident has been detected and requires attention.
+
+    Incident ID:       {record["IncidentId"]}
+    Partner:           {record["Partner"]}
+    User Journey:      {record["UserJourney"]}
+    Error Type:        {record["ErrorType"]}
+    Severity:          {record["Severity"]}
+    Detected at:       {record["CreatedAt"]}
+
+    Root Cause:
+    {record["RootCause"]}
+
+    Recommended Fix:
+    {record["RecommendedFix"]}
+
+    ─────────────────────────────────────
+    Please review the ProActiv dashboard for full details.
+    """;
+
+    try
+    {
+        var request = new SendEmailRequest
+        {
+            Source = ALERT_FROM_EMAIL,
+            Destination = new Destination
+            {
+                ToAddresses = new List<string> { ALERT_TO_EMAIL }
+            },
+            Message = new Amazon.SimpleEmail.Model.Message
+            {
+                Subject = new Amazon.SimpleEmail.Model.Content { Data = subject },
+                Body = new Amazon.SimpleEmail.Model.Body
+                {
+                    Text = new Amazon.SimpleEmail.Model.Content { Data = body }
+                }
+            }
+        };
+
+        await sesClient.SendEmailAsync(request);
+        Console.WriteLine($"[ALERT] Email sent to {ALERT_TO_EMAIL}");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[ALERT WARNING] Could not send email: {ex.Message}");
     }
 }

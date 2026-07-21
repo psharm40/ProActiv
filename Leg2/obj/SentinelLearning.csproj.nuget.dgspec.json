@@ -48,11 +48,19 @@
           "dependencies": {
             "AWSSDK.BedrockRuntime": {
               "target": "Package",
-              "version": "[3.7.401, )"
+              "version": "[4.0.100.5, )"
+            },
+            "AWSSDK.Core": {
+              "target": "Package",
+              "version": "[4.0.100.6, )"
             },
             "AWSSDK.DynamoDBv2": {
               "target": "Package",
-              "version": "[3.7.401, )"
+              "version": "[4.0.100.5, )"
+            },
+            "AWSSDK.SimpleEmail": {
+              "target": "Package",
+              "version": "[4.0.100.5, )"
             },
             "Amazon.Lambda.Core": {
               "target": "Package",

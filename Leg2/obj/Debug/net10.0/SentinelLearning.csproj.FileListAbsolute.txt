@@ -21,3 +21,4 @@ C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\obj\Debug\net10.0\refint\S
 C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\obj\Debug\net10.0\SentinelLearning.pdb
 C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\obj\Debug\net10.0\SentinelLearning.genruntimeconfig.cache
 C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\obj\Debug\net10.0\ref\SentinelLearning.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Debug\net10.0\AWSSDK.SimpleEmail.dll
