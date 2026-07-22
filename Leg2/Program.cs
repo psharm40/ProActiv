@@ -17,8 +17,8 @@ var httpClient = new HttpClient();
 const string GCHAT_WEBHOOK = "https://chat.googleapis.com/v1/spaces/PLACEHOLDER/messages?key=PLACEHOLDER";
 
 // ── ALERT EMAIL ──
-const string ALERT_TO_EMAIL = "psharma@payactiv.com";
-const string ALERT_FROM_EMAIL = "psharma@payactiv.com";
+const string ALERT_TO_EMAIL = "proactiv-alerts@payactiv.com";
+const string ALERT_FROM_EMAIL = "proactiv-alerts@payactiv.com";
 
 // ── PRE-FILTER KEYWORD MAP ──
 var journeyKeywords = new Dictionary<string, string[]>
