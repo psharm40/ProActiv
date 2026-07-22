@@ -2,20 +2,20 @@
   "version": 4,
   "targets": {
     "net10.0": {
-      "Amazon.Lambda.APIGatewayEvents/3.0.0": {
+      "Amazon.Lambda.APIGatewayEvents/2.7.1": {
         "type": "package",
         "compile": {
-          "lib/net10.0/Amazon.Lambda.APIGatewayEvents.dll": {
+          "lib/net8.0/Amazon.Lambda.APIGatewayEvents.dll": {
             "related": ".xml"
           }
         },
         "runtime": {
-          "lib/net10.0/Amazon.Lambda.APIGatewayEvents.dll": {
+          "lib/net8.0/Amazon.Lambda.APIGatewayEvents.dll": {
             "related": ".xml"
           }
         }
       },
-      "Amazon.Lambda.Core/3.1.1": {
+      "Amazon.Lambda.Core/3.0.0": {
         "type": "package",
         "compile": {
           "lib/net10.0/Amazon.Lambda.Core.dll": {
@@ -76,31 +76,33 @@
     }
   },
   "libraries": {
-    "Amazon.Lambda.APIGatewayEvents/3.0.0": {
-      "sha512": "1JxlUCqIps7p9FLRfFrgaLCVqgg2J39ZOmZDmV/R1LMwb2eT4/glaKwhxC3r01HeDsozk1jUe1KYRGgzxJaVXg==",
+    "Amazon.Lambda.APIGatewayEvents/2.7.1": {
+      "sha512": "ORuKOBjquor/clDL5ogeUoKEHt/iRmaC673gFpNzpwF5VkJ7LRvQc4MYnkeIexnXEwdS7yTkM4eSu9wzORi/wg==",
       "type": "package",
-      "path": "amazon.lambda.apigatewayevents/3.0.0",
+      "path": "amazon.lambda.apigatewayevents/2.7.1",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "README.md",
-        "amazon.lambda.apigatewayevents.3.0.0.nupkg.sha512",
+        "amazon.lambda.apigatewayevents.2.7.1.nupkg.sha512",
         "amazon.lambda.apigatewayevents.nuspec",
-        "lib/net10.0/Amazon.Lambda.APIGatewayEvents.dll",
-        "lib/net10.0/Amazon.Lambda.APIGatewayEvents.xml",
         "lib/net8.0/Amazon.Lambda.APIGatewayEvents.dll",
-        "lib/net8.0/Amazon.Lambda.APIGatewayEvents.xml"
+        "lib/net8.0/Amazon.Lambda.APIGatewayEvents.xml",
+        "lib/netcoreapp3.1/Amazon.Lambda.APIGatewayEvents.dll",
+        "lib/netcoreapp3.1/Amazon.Lambda.APIGatewayEvents.xml",
+        "lib/netstandard2.0/Amazon.Lambda.APIGatewayEvents.dll",
+        "lib/netstandard2.0/Amazon.Lambda.APIGatewayEvents.xml"
       ]
     },
-    "Amazon.Lambda.Core/3.1.1": {
-      "sha512": "SDmbFgGft2QRxUjZQwFVAzq15F2hPNzI2xG4ZGFKY4DwoErwfJfp1/h7V/vIahwSjZ0oEoAoTX4QP/nJXeZF8Q==",
+    "Amazon.Lambda.Core/3.0.0": {
+      "sha512": "2WxArNAPJBhs3ncxJh3K2UC1yrGqIiAtb+9qmS1XlyNC4sZeMZntB4/wgT1WOi2gN5jzasZwXSH9UK+Ft6o8SA==",
       "type": "package",
-      "path": "amazon.lambda.core/3.1.1",
+      "path": "amazon.lambda.core/3.0.0",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "README.md",
-        "amazon.lambda.core.3.1.1.nupkg.sha512",
+        "amazon.lambda.core.3.0.0.nupkg.sha512",
         "amazon.lambda.core.nuspec",
         "lib/net10.0/Amazon.Lambda.Core.dll",
         "lib/net10.0/Amazon.Lambda.Core.xml",
@@ -177,8 +179,8 @@
   "projectFileDependencyGroups": {
     "net10.0": [
       "AWSSDK.DynamoDBv2 >= 4.0.101.3",
-      "Amazon.Lambda.APIGatewayEvents >= 3.0.0",
-      "Amazon.Lambda.Core >= 3.1.1",
+      "Amazon.Lambda.APIGatewayEvents >= 2.7.1",
+      "Amazon.Lambda.Core >= 3.0.0",
       "Amazon.Lambda.Serialization.SystemTextJson >= 3.0.0"
     ]
   },
@@ -233,11 +235,11 @@
           },
           "Amazon.Lambda.APIGatewayEvents": {
             "target": "Package",
-            "version": "[3.0.0, )"
+            "version": "[2.7.1, )"
           },
           "Amazon.Lambda.Core": {
             "target": "Package",
-            "version": "[3.1.1, )"
+            "version": "[3.0.0, )"
           },
           "Amazon.Lambda.Serialization.SystemTextJson": {
             "target": "Package",

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj": {}
+    "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj": {}
   },
   "projects": {
-    "c:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj": {
+    "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj",
+        "projectUniqueName": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj",
         "projectName": "ProActivApi",
-        "projectPath": "c:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj",
+        "projectPath": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\ProActivApi.csproj",
         "packagesPath": "C:\\Users\\PoorviSharma\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\obj\\",
+        "outputPath": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Api\\ProActivApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\PoorviSharma\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -52,11 +52,11 @@
             },
             "Amazon.Lambda.APIGatewayEvents": {
               "target": "Package",
-              "version": "[3.0.0, )"
+              "version": "[2.7.1, )"
             },
             "Amazon.Lambda.Core": {
               "target": "Package",
-              "version": "[3.1.1, )"
+              "version": "[3.0.0, )"
             },
             "Amazon.Lambda.Serialization.SystemTextJson": {
               "target": "Package",
