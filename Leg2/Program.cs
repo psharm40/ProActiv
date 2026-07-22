@@ -14,7 +14,7 @@ var bedrockClient = new AmazonBedrockRuntimeClient(Amazon.RegionEndpoint.USEast1
 var httpClient = new HttpClient();
 
 // ── GCHAT WEBHOOK (replace with real URL once space is created) ──
-const string GCHAT_WEBHOOK = "https://chat.googleapis.com/v1/spaces/PLACEHOLDER/messages?key=PLACEHOLDER";
+const string GCHAT_WEBHOOK = "https://chat.googleapis.com/v1/spaces/AAQAdrG3qdA/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=nu_ClKci8o5QnLhjpxZjsz8kFnMT7ppyIsycdc2AIgw";
 
 // ── ALERT EMAIL ──
 const string ALERT_TO_EMAIL = "proactiv-alerts@payactiv.com";
