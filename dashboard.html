@@ -5,135 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ProActiv — Incident Dashboard</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --brand:#0097fa;
-  --heading:#0262cf;
-  --text:#162b4b;
-  --muted:#5a7093;
-  --border:#e2e8f0;
-  --surface:#f8fafc;
-  --card:#ffffff;
-  --red:#dc2626;--red-bg:#fef2f2;
-  --amber:#d97706;--amber-bg:#fffbeb;
-  --green:#059669;--green-bg:#ecfdf5;
-  --purple:#7c3aed;--purple-bg:#f5f3ff;
-  --brand-light:#eff8ff;
-}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--surface);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --brand:#0097fa;
+    --heading:#0262cf;
+    --text:#162b4b;
+    --muted:#5a7093;
+    --border:#e2e8f0;
+    --surface:#f8fafc;
+    --card:#ffffff;
+    --red:#dc2626;--red-bg:#fef2f2;
+    --amber:#d97706;--amber-bg:#fffbeb;
+    --green:#059669;--green-bg:#ecfdf5;
+    --purple:#7c3aed;--purple-bg:#f5f3ff;
+    --brand-light:#eff8ff;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--surface);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
 
-nav{background:#fff;border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;align-items:center;height:64px;gap:2rem;position:sticky;top:0;z-index:10}
-.nav-logo img{height:26px;display:block}
-.nav-sep{width:1px;height:20px;background:var(--border)}
-.nav-name{font-size:14px;font-weight:600;color:var(--heading);letter-spacing:-0.2px}
-.nav-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--brand);font-weight:500}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:blink 2s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+  nav{background:#fff;border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;align-items:center;height:64px;gap:2rem;position:sticky;top:0;z-index:10}
+  .nav-logo img{height:26px;display:block}
+  .nav-sep{width:1px;height:20px;background:var(--border)}
+  .nav-name{font-size:14px;font-weight:600;color:var(--heading);letter-spacing:-0.2px}
+  .nav-live{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--brand);font-weight:500}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:blink 2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
 
-.hero{background:linear-gradient(135deg,#0262cf 0%,#0097fa 100%);padding:2.5rem 2.5rem 3rem;color:#fff}
-.hero h1{font-size:26px;font-weight:600;margin-bottom:6px;letter-spacing:-0.4px}
-.hero p{font-size:14px;opacity:0.8;max-width:560px}
+  .hero{background:linear-gradient(135deg,#0262cf 0%,#0097fa 100%);padding:2.5rem 2.5rem 3rem;color:#fff}
+  .hero h1{font-size:26px;font-weight:600;margin-bottom:6px;letter-spacing:-0.4px}
+  .hero p{font-size:14px;opacity:0.8;max-width:560px}
 
-.body{max-width:1440px;margin:0 auto;padding:0 2.5rem 3rem}
+  .body{max-width:1440px;margin:0 auto;padding:0 2.5rem 3rem}
 
-.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-1.5rem;margin-bottom:2rem}
-.kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
-.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:8px}
-.kpi-value{font-size:30px;font-weight:700;line-height:1;margin-bottom:5px}
-.kpi-sub{font-size:11px;color:var(--muted)}
-.kpi-value.blue{color:var(--brand)}
-.kpi-value.red{color:var(--red)}
-.kpi-value.green{color:var(--green)}
-.kpi-value.amber{color:var(--amber)}
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-1.5rem;margin-bottom:2rem}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+  .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:8px}
+  .kpi-value{font-size:30px;font-weight:700;line-height:1;margin-bottom:5px}
+  .kpi-sub{font-size:11px;color:var(--muted)}
+  .kpi-value.blue{color:var(--brand)}
+  .kpi-value.red{color:var(--red)}
+  .kpi-value.green{color:var(--green)}
+  .kpi-value.amber{color:var(--amber)}
 
-.charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:2rem}
-.chart-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
-.chart-heading{font-size:12px;font-weight:600;color:var(--heading);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1.25rem}
+  .charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:2rem}
+  .chart-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+  .chart-heading{font-size:12px;font-weight:600;color:var(--heading);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:1.25rem}
 
-.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.bar-row:last-child{margin-bottom:0}
-.bar-label{font-size:13px;color:var(--text);width:70px;flex-shrink:0;font-weight:500}
-.bar-track{flex:1;height:8px;background:var(--surface);border-radius:6px;overflow:hidden}
-.bar-fill{height:100%;border-radius:6px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
-.bar-fill.paycor{background:var(--brand)}
-.bar-fill.ukg{background:var(--green)}
-.bar-fill.onshift{background:var(--purple)}
-.bar-count{font-size:13px;font-weight:600;color:var(--text);width:18px;text-align:right;flex-shrink:0}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .bar-row:last-child{margin-bottom:0}
+  .bar-label{font-size:13px;color:var(--text);width:70px;flex-shrink:0;font-weight:500}
+  .bar-track{flex:1;height:8px;background:var(--surface);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+  .bar-fill.paycor{background:var(--brand)}
+  .bar-fill.ukg{background:var(--green)}
+  .bar-fill.onshift{background:var(--purple)}
+  .bar-count{font-size:13px;font-weight:600;color:var(--text);width:18px;text-align:right;flex-shrink:0}
 
-.donut-wrap{display:flex;align-items:center;gap:1.5rem}
-.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);margin-bottom:10px}
-.legend-item:last-child{margin-bottom:0}
-.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+  .donut-wrap{display:flex;align-items:center;gap:1.5rem}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);margin-bottom:10px}
+  .legend-item:last-child{margin-bottom:0}
+  .legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
 
-.sev-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.sev-row:last-child{margin-bottom:0}
-.sev-row-label{font-size:12px;width:58px;flex-shrink:0;font-weight:600}
-.sev-track{flex:1;height:10px;background:var(--surface);border-radius:6px;overflow:hidden}
-.sev-fill{height:100%;border-radius:6px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
-.sev-fill.critical{background:#7f1d1d}
-.sev-fill.high{background:var(--red)}
-.sev-fill.medium{background:var(--amber)}
-.sev-fill.low{background:var(--green)}
-.sev-count{font-size:12px;font-weight:700;width:18px;text-align:right;flex-shrink:0}
+  .sev-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sev-row:last-child{margin-bottom:0}
+  .sev-row-label{font-size:12px;width:58px;flex-shrink:0;font-weight:600}
+  .sev-track{flex:1;height:10px;background:var(--surface);border-radius:6px;overflow:hidden}
+  .sev-fill{height:100%;border-radius:6px;transition:width 0.5s cubic-bezier(.4,0,.2,1)}
+  .sev-fill.critical{background:#7f1d1d}
+  .sev-fill.high{background:var(--red)}
+  .sev-fill.medium{background:var(--amber)}
+  .sev-fill.low{background:var(--green)}
+  .sev-count{font-size:12px;font-weight:700;width:18px;text-align:right;flex-shrink:0}
 
-.section-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
-.section-title{font-size:16px;font-weight:600;color:var(--heading)}
-.filters{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
-.filter-label{font-size:12px;color:var(--muted);font-weight:500}
-select{font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;outline:none;font-family:inherit}
-select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,151,250,0.12)}
-.refresh-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:12px;font-weight:500;font-family:inherit}
-.refresh-btn:hover{background:var(--surface)}
+  .section-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+  .section-title{font-size:16px;font-weight:600;color:var(--heading)}
+  .filters{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .filter-label{font-size:12px;color:var(--muted);font-weight:500}
+  select{font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;outline:none;font-family:inherit}
+  select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,151,250,0.12)}
+  .refresh-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:12px;font-weight:500;font-family:inherit}
+  .refresh-btn:hover{background:var(--surface)}
 
-.table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;padding:11px 16px;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:#fafbfc;white-space:nowrap}
-td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
-tr:last-child td{border-bottom:none}
-tr.inc-row{cursor:pointer}
-tr.inc-row:hover td{background:var(--brand-light)}
-tr.det-row td{background:#fafbfc;padding:0}
-tr.det-row.hidden{display:none}
-.det-inner{padding:20px 20px 20px 54px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.det-section label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;display:block;margin-bottom:7px}
-.det-section p{font-size:13px;color:var(--text);line-height:1.75}
-.det-actions{grid-column:1/-1;display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--border)}
+  .table-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:11px 16px;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:#fafbfc;white-space:nowrap}
+  td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr.inc-row{cursor:pointer}
+  tr.inc-row:hover td{background:var(--brand-light)}
+  tr.det-row td{background:#fafbfc;padding:0}
+  tr.det-row.hidden{display:none}
+  .det-inner{padding:20px 20px 20px 54px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .det-section label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;display:block;margin-bottom:7px}
+  .det-section p{font-size:13px;color:var(--text);line-height:1.75}
+  .det-actions{grid-column:1/-1;display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--border)}
 
-.expand{color:var(--muted);font-size:11px;transition:transform 0.18s;display:inline-block}
-.expanded .expand{transform:rotate(90deg)}
+  .expand{color:var(--muted);font-size:11px;transition:transform 0.18s;display:inline-block}
+  .expanded .expand{transform:rotate(90deg)}
 
-.sev-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700}
-.sev-badge .dot2{width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.sev-critical{background:#fef2f2;color:#7f1d1d}.sev-critical .dot2{background:#7f1d1d}
-.sev-high{background:#fef2f2;color:var(--red)}.sev-high .dot2{background:var(--red)}
-.sev-medium{background:var(--amber-bg);color:var(--amber)}.sev-medium .dot2{background:var(--amber)}
-.sev-low{background:var(--green-bg);color:var(--green)}.sev-low .dot2{background:var(--green)}
+  .sev-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700}
+  .sev-badge .dot2{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+  .sev-critical{background:#fef2f2;color:#7f1d1d}.sev-critical .dot2{background:#7f1d1d}
+  .sev-high{background:#fef2f2;color:var(--red)}.sev-high .dot2{background:var(--red)}
+  .sev-medium{background:var(--amber-bg);color:var(--amber)}.sev-medium .dot2{background:var(--amber)}
+  .sev-low{background:var(--green-bg);color:var(--green)}.sev-low .dot2{background:var(--green)}
 
-.badge{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:600}
-.b-paycor{background:var(--brand-light);color:#0262cf}
-.b-ukg{background:#ecfdf5;color:#065f46}
-.b-onshift{background:var(--purple-bg);color:var(--purple)}
-.b-payload{background:#fef2f2;color:var(--red)}
-.b-api{background:var(--amber-bg);color:var(--amber)}
-.b-data{background:#fff7ed;color:#c2410c}
-.b-config{background:var(--purple-bg);color:var(--purple)}
-.b-open{background:#fef2f2;color:var(--red)}
-.b-resolved{background:var(--green-bg);color:var(--green)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11px;font-weight:600}
+  .b-paycor{background:var(--brand-light);color:#0262cf}
+  .b-ukg{background:#ecfdf5;color:#065f46}
+  .b-onshift{background:var(--purple-bg);color:var(--purple)}
+  .b-payload{background:#fef2f2;color:var(--red)}
+  .b-api{background:var(--amber-bg);color:var(--amber)}
+  .b-data{background:#fff7ed;color:#c2410c}
+  .b-config{background:var(--purple-bg);color:var(--purple)}
+  .b-expected{background:var(--green-bg);color:var(--green)}
+  .b-open{background:#fef2f2;color:var(--red)}
+  .b-resolved{background:var(--green-bg);color:var(--green)}
 
-.inc-id{font-family:'SF Mono','Courier New',monospace;font-size:12px;color:var(--heading);font-weight:700}
-.inc-age{font-size:11px;color:var(--muted);margin-top:2px}
-.root-preview{color:var(--muted);font-size:12px;line-height:1.5}
+  .incident-id{font-family:'SF Mono','Courier New',monospace;font-size:12px;color:var(--heading);font-weight:700}
+  .incident-age{font-size:11px;color:var(--muted);margin-top:2px}
+  .root-preview{color:var(--muted);font-size:12px}
 
-.act-btn{padding:5px 11px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:11px;font-weight:600;font-family:inherit}
-.act-btn:hover{background:var(--green-bg);color:var(--green);border-color:#a7f3d0}
-.primary-btn{padding:8px 18px;border-radius:7px;border:none;background:var(--brand);color:#fff;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
-.primary-btn:hover{background:#0082e0}
-.ghost-btn{padding:8px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit}
-.ghost-btn:hover{background:var(--surface)}
+  .act-btn{padding:5px 11px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:11px;font-weight:600;font-family:inherit}
+  .act-btn:hover{background:var(--green-bg);color:var(--green);border-color:#a7f3d0}
+  .primary-btn{padding:8px 18px;border-radius:7px;border:none;background:var(--brand);color:#fff;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
+  .primary-btn:hover{background:#0082e0}
+  .ghost-btn{padding:8px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit}
+  .ghost-btn:hover{background:var(--surface)}
 
-.empty{text-align:center;padding:3.5rem;color:var(--muted);font-size:14px}
-footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:2rem}
-footer strong{color:var(--brand)}
+  .empty{text-align:center;padding:3.5rem;color:var(--muted);font-size:14px}
+  .loading{text-align:center;padding:3.5rem;color:var(--muted);font-size:14px}
+  .error-banner{background:var(--red-bg);color:var(--red);padding:12px 16px;border-radius:8px;margin-bottom:1rem;font-size:13px}
+  footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:2rem}
+  footer strong{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -151,12 +154,14 @@ footer strong{color:var(--brand)}
 </div>
 
 <div class="body">
+  <div id="error-banner"></div>
+
   <div class="kpi-row">
-    <div class="kpi"><div class="kpi-label">Total incidents</div><div class="kpi-value blue" id="k-total">0</div><div class="kpi-sub">All time</div></div>
-    <div class="kpi"><div class="kpi-label">Open</div><div class="kpi-value red" id="k-open">0</div><div class="kpi-sub">Needs attention</div></div>
-    <div class="kpi"><div class="kpi-label">Resolved</div><div class="kpi-value green" id="k-resolved">0</div><div class="kpi-sub">Fixed</div></div>
-    <div class="kpi"><div class="kpi-label">Partners affected</div><div class="kpi-value" id="k-partners">0</div><div class="kpi-sub">Paycor · UKG · OnShift</div></div>
-    <div class="kpi"><div class="kpi-label">Journeys affected</div><div class="kpi-value amber" id="k-journeys">0</div><div class="kpi-sub">Unique flows impacted</div></div>
+    <div class="kpi"><div class="kpi-label">Total incidents</div><div class="kpi-value blue" id="k-total">–</div><div class="kpi-sub">All time</div></div>
+    <div class="kpi"><div class="kpi-label">Open</div><div class="kpi-value red" id="k-open">–</div><div class="kpi-sub">Needs attention</div></div>
+    <div class="kpi"><div class="kpi-label">Resolved</div><div class="kpi-value green" id="k-resolved">–</div><div class="kpi-sub">Fixed</div></div>
+    <div class="kpi"><div class="kpi-label">Partners affected</div><div class="kpi-value" id="k-partners">–</div><div class="kpi-sub">Paycor · UKG · OnShift</div></div>
+    <div class="kpi"><div class="kpi-label">Journeys affected</div><div class="kpi-value amber" id="k-journeys">–</div><div class="kpi-sub">Unique flows impacted</div></div>
   </div>
 
   <div class="charts-row">
@@ -180,13 +185,13 @@ footer strong{color:var(--brand)}
   <div class="section-header">
     <span class="section-title">Active incidents</span>
     <div class="filters">
-      <span class="filter-label">Filter</span>
-      <select id="f-p" onchange="render()"><option value="">All partners</option><option>Paycor</option><option>UKG</option><option>OnShift</option></select>
-      <select id="f-j" onchange="render()"><option value="">All journeys</option><option>Enrollment</option><option>Login</option><option>MFA</option><option>AccountLinking</option><option>Transaction</option><option>AddInstruments</option><option>FundsNotAvailable</option><option>Payroll</option><option>Webhook</option><option>BackgroundJob</option></select>
-      <select id="f-e" onchange="render()"><option value="">All error types</option><option value="payload_issue">Payload issue</option><option value="internal_api_failure">Internal API failure</option><option value="data_inconsistency">Data inconsistency</option><option value="configuration_issue">Configuration issue</option></select>
-      <select id="f-s" onchange="render()"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
-      <select id="f-st" onchange="render()"><option value="">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option></select>
-      <button class="refresh-btn" onclick="render()">Refresh</button>
+      <span class="filter-label">Filter by</span>
+      <select id="f-p" onchange="applyFiltersAndRender()"><option value="">All partners</option><option>Paycor</option><option>UKG</option><option>OnShift</option></select>
+      <select id="f-j" onchange="applyFiltersAndRender()"><option value="">All journeys</option><option>Enrollment</option><option>Login</option><option>MFA</option><option>AccountLinking</option><option>Transaction</option><option>AddInstruments</option><option>FundsNotAvailable</option><option>Payroll</option><option>Webhook</option><option>BackgroundJob</option></select>
+      <select id="f-e" onchange="applyFiltersAndRender()"><option value="">All error types</option><option value="payload_issue">Payload issue</option><option value="internal_api_failure">Internal API failure</option><option value="data_inconsistency">Data inconsistency</option><option value="configuration_issue">Configuration issue</option><option value="expected_behavior">Expected behavior</option></select>
+      <select id="f-s" onchange="applyFiltersAndRender()"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <select id="f-st" onchange="applyFiltersAndRender()"><option value="">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option></select>
+      <button class="refresh-btn" onclick="loadIncidents()">Refresh</button>
     </div>
   </div>
 
@@ -203,7 +208,7 @@ footer strong{color:var(--brand)}
         <th style="width:88px">Status</th>
         <th style="width:80px">Action</th>
       </tr></thead>
-      <tbody id="tbody"></tbody>
+      <tbody id="tbody"><tr><td colspan="9" class="loading">Loading incidents...</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -211,28 +216,20 @@ footer strong{color:var(--brand)}
 <footer><strong>ProActiv</strong> &nbsp;·&nbsp; Self-Healing AI Agent &nbsp;·&nbsp; Payactiv Engineering &nbsp;·&nbsp; Leg 2: AI Reasoning &amp; Validation</footer>
 
 <script>
-const data=[
-  {id:"INC-001",partner:"Paycor",journey:"Enrollment",et:"payload_issue",sev:"High",rc:"The Paycor enrollment payload is missing the required 'EmployeeId' field, which was null in the request.",fix:"Validate that EmployeeId is present and non-null before sending enrollment requests to PayActiv. Check Paycor data mapping to ensure EmployeeId is correctly populated.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-002",partner:"UKG",journey:"Login",et:"payload_issue",sev:"High",rc:"Invalid credentials were provided during UKG user login, causing authentication to fail with HTTP 401.",fix:"Verify credential validation logic in AuthService.Login and ensure UKG user credentials are correctly formatted and validated against the authentication system.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-003",partner:"Paycor",journey:"MFA",et:"internal_api_failure",sev:"Medium",rc:"OTP verification request timed out before user could submit the code, causing the OTP to expire and return HTTP 408.",fix:"Increase OTP expiration timeout threshold in MFAService configuration and review timeout handling logic in VerifyOTP method.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-004",partner:"OnShift",journey:"AccountLinking",et:"data_inconsistency",sev:"High",rc:"External account not found for OnShift employee ID EMP-445, resulting in HTTP 404 response during account linking.",fix:"Verify that employee EMP-445 exists in the OnShift census sync and that their account was properly created in the Payactiv database.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-005",partner:"Paycor",journey:"Transaction",et:"data_inconsistency",sev:"Critical",rc:"Payment processing failed because the employee's account has insufficient funds available for the requested transaction.",fix:"Verify that the employee's available balance is correctly synced from the payroll system and check if pending transactions are incorrectly reducing available funds.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-006",partner:"Paycor",journey:"AddInstruments",et:"payload_issue",sev:"Medium",rc:"The employee submitted an invalid routing number during bank account addition, which failed validation in the InstrumentService.",fix:"Review the routing number validation logic in InstrumentService.AddBankAccount and provide clear error messaging to guide users.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-007",partner:"Paycor",journey:"FundsNotAvailable",et:"data_inconsistency",sev:"High",rc:"Pay rate is not set for employee EMP-771, preventing the system from calculating available funds.",fix:"Verify that the pay rate for employee EMP-771 is properly synced from the payroll system and configured in the Payactiv database.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-008",partner:"Paycor",journey:"Payroll",et:"configuration_issue",sev:"High",rc:"The pay period configuration is missing for Paycor employer EMP-992, preventing the payroll sync from completing.",fix:"Verify and configure the pay period settings for employer EMP-992 in the Paycor employer mapping and re-trigger the payroll sync.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-009",partner:"UKG",journey:"Webhook",et:"payload_issue",sev:"Medium",rc:"Webhook payload missing required field 'eventType' in HRIS 2.0 census payload.",fix:"Verify UKG webhook configuration includes 'eventType' field in payload and update webhook sender to include all required fields per HRIS 2.0 specification.",status:"open",ts:"2026-07-01T18:05:00Z"},
-  {id:"INC-0010",partner:"Paycor",journey:"BackgroundJob",et:"internal_api_failure",sev:"Medium",rc:"The scheduled DailyPayrollSync job failed to execute due to a database connection timeout.",fix:"Check database connection pool settings, verify database server availability and network connectivity, and review connection timeout thresholds.",status:"open",ts:"2026-07-01T18:05:00Z"},
-];
+const API_URL = "https://f02tonOsoG.execute-api.us-east-1.amazonaws.com/incidents";
+
+let allIncidents = [];
 
 const pc={Paycor:"b-paycor",UKG:"b-ukg",OnShift:"b-onshift"};
-const ec={payload_issue:"b-payload",internal_api_failure:"b-api",data_inconsistency:"b-data",configuration_issue:"b-config"};
-const el={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Configuration issue"};
+const ec={payload_issue:"b-payload",internal_api_failure:"b-api",data_inconsistency:"b-data",configuration_issue:"b-config",expected_behavior:"b-expected"};
+const el={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Configuration issue",expected_behavior:"Expected behavior"};
 const sc={Critical:"sev-critical",High:"sev-high",Medium:"sev-medium",Low:"sev-low"};
 const so={Critical:0,High:1,Medium:2,Low:3};
-const dc={payload_issue:"#dc2626",internal_api_failure:"#d97706",data_inconsistency:"#c2410c",configuration_issue:"#7c3aed"};
-const dl={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Config issue"};
+const dc={payload_issue:"#dc2626",internal_api_failure:"#d97706",data_inconsistency:"#c2410c",configuration_issue:"#7c3aed",expected_behavior:"#059669"};
+const dl={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Config issue",expected_behavior:"Expected behavior"};
 
 function ago(iso){
+  if(!iso) return "";
   const s=Math.floor((Date.now()-new Date(iso))/1000);
   if(s<60) return s+"s ago";
   if(s<3600) return Math.floor(s/60)+"m ago";
@@ -240,10 +237,40 @@ function ago(iso){
   return Math.floor(s/86400)+"d ago";
 }
 
+async function loadIncidents(){
+  document.getElementById("error-banner").innerHTML = "";
+  document.getElementById("tbody").innerHTML = `<tr><td colspan="9" class="loading">Loading incidents...</td></tr>`;
+
+  try{
+    const res = await fetch(API_URL);
+    if(!res.ok) throw new Error(`API returned ${res.status}`);
+    const data = await res.json();
+
+    allIncidents = data.map(item => ({
+      id: item.IncidentId || "",
+      partner: item.Partner || "",
+      journey: item.UserJourney || "",
+      et: item.ErrorType || "",
+      sev: item.Severity || "Medium",
+      rc: item.RootCause || "",
+      fix: item.RecommendedFix || "",
+      status: item.Status || "open",
+      ts: item.CreatedAt || new Date().toISOString()
+    }));
+
+    applyFiltersAndRender();
+  }catch(err){
+    document.getElementById("error-banner").innerHTML =
+      `<div class="error-banner">Could not load incidents from the API: ${err.message}</div>`;
+    document.getElementById("tbody").innerHTML =
+      `<tr><td colspan="9" class="empty">No data available.</td></tr>`;
+  }
+}
+
 function resolve(id){
-  const i=data.find(x=>x.id===id);
+  const i=allIncidents.find(x=>x.id===id);
   if(i) i.status=i.status==="open"?"resolved":"open";
-  render();
+  applyFiltersAndRender();
 }
 
 function toggle(id){
@@ -255,10 +282,10 @@ function toggle(id){
   row.classList.toggle("expanded",h);
 }
 
-function charts(){
+function charts(list){
   const pp={Paycor:0,UKG:0,OnShift:0};
-  data.forEach(i=>pp[i.partner]=(pp[i.partner]||0)+1);
-  const mp=Math.max(...Object.values(pp));
+  list.forEach(i=>{ if(pp[i.partner] !== undefined) pp[i.partner]++; });
+  const mp=Math.max(...Object.values(pp),1);
   const pcol={Paycor:"paycor",UKG:"ukg",OnShift:"onshift"};
   document.getElementById("partner-bars").innerHTML=Object.entries(pp).map(([k,v])=>`
     <div class="bar-row">
@@ -267,9 +294,9 @@ function charts(){
       <span class="bar-count">${v}</span>
     </div>`).join("");
 
-  const ep={payload_issue:0,internal_api_failure:0,data_inconsistency:0,configuration_issue:0};
-  data.forEach(i=>ep[i.et]=(ep[i.et]||0)+1);
-  const tot=Object.values(ep).reduce((a,b)=>a+b,0);
+  const ep={payload_issue:0,internal_api_failure:0,data_inconsistency:0,configuration_issue:0,expected_behavior:0};
+  list.forEach(i=>{ if(ep[i.et] !== undefined) ep[i.et]++; });
+  const tot=Object.values(ep).reduce((a,b)=>a+b,0) || 1;
   const r=34,cx=48,cy=48,sw=16,circ=2*Math.PI*r;
   let off=0;
   const paths=Object.entries(ep).map(([k,v])=>{
@@ -277,12 +304,12 @@ function charts(){
     const p=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${dc[k]}" stroke-width="${sw}" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-off*circ}" transform="rotate(-90 ${cx} ${cy})"/>`;
     off+=pct;return p;
   }).join("");
-  document.getElementById("donut").innerHTML=paths+`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#162b4b">${tot}</text>`;
+  document.getElementById("donut").innerHTML=paths+`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#162b4b">${list.length}</text>`;
   document.getElementById("donut-legend").innerHTML=Object.entries(ep).map(([k,v])=>`
     <div class="legend-item"><div class="legend-dot" style="background:${dc[k]}"></div><span>${dl[k]} <strong>(${v})</strong></span></div>`).join("");
 
   const sp={Critical:0,High:0,Medium:0,Low:0};
-  data.forEach(i=>sp[i.sev]=(sp[i.sev]||0)+1);
+  list.forEach(i=>{ if(sp[i.sev] !== undefined) sp[i.sev]++; });
   const ms=Math.max(...Object.values(sp),1);
   const scol={Critical:"critical",High:"high",Medium:"medium",Low:"low"};
   const stc={Critical:"#7f1d1d",High:"#dc2626",Medium:"#d97706",Low:"#059669"};
@@ -294,25 +321,33 @@ function charts(){
     </div>`).join("");
 }
 
-function render(){
+function applyFiltersAndRender(){
   const fp=document.getElementById("f-p").value;
   const fj=document.getElementById("f-j").value;
   const fe=document.getElementById("f-e").value;
   const fs=document.getElementById("f-s").value;
   const fst=document.getElementById("f-st").value;
-  const filtered=data.filter(i=>(!fp||i.partner===fp)&&(!fj||i.journey===fj)&&(!fe||i.et===fe)&&(!fs||i.sev===fs)&&(!fst||i.status===fst));
-  filtered.sort((a,b)=>(so[a.sev]||9)-(so[b.sev]||9));
 
-  document.getElementById("tbody").innerHTML=filtered.length===0
-    ?`<tr><td colspan="9" class="empty">No incidents match the selected filters.</td></tr>`
-    :filtered.map(i=>`
-      <tr class="inc-row" id="r-${i.id}" onclick="toggle('${i.id}')">
+  const filtered=allIncidents.filter(i=>
+    (!fp||i.partner===fp)&&(!fj||i.journey===fj)&&
+    (!fe||i.et===fe)&&(!fs||i.sev===fs)&&
+    (!fst||i.status===fst)
+  );
+
+  filtered.sort((a,b)=>(so[a.sev]??9)-(so[b.sev]??9));
+
+  const tbody=document.getElementById("tbody");
+  if(!filtered.length){
+    tbody.innerHTML=`<tr><td colspan="9" class="empty">No incidents match the selected filters.</td></tr>`;
+  } else {
+    tbody.innerHTML=filtered.map(i=>`
+      <tr class="inc-row" id="row-${i.id}" onclick="toggle('${i.id}')">
         <td><span class="expand">▶</span></td>
-        <td><div class="inc-id">${i.id}</div><div class="inc-age">${ago(i.ts)}</div></td>
-        <td><span class="sev-badge ${sc[i.sev]}"><span class="dot2"></span>${i.sev}</span></td>
-        <td><span class="badge ${pc[i.partner]}">${i.partner}</span></td>
-        <td style="font-size:13px">${i.journey}</td>
-        <td><span class="badge ${ec[i.et]}">${el[i.et]}</span></td>
+        <td><div class="incident-id">${i.id}</div><div class="incident-age">${ago(i.ts)}</div></td>
+        <td><span class="sev-badge ${sc[i.sev]||''}"><span class="dot2"></span>${i.sev}</span></td>
+        <td><span class="badge ${pc[i.partner]||''}">${i.partner}</span></td>
+        <td>${i.journey}</td>
+        <td><span class="badge ${ec[i.et]||''}">${el[i.et]||i.et}</span></td>
         <td class="root-preview">${i.rc.substring(0,88)}${i.rc.length>88?"…":""}</td>
         <td><span class="badge ${i.status==="open"?"b-open":"b-resolved"}">${i.status}</span></td>
         <td onclick="event.stopPropagation()"><button class="act-btn" onclick="resolve('${i.id}')">${i.status==="open"?"Resolve":"Reopen"}</button></td>
@@ -329,16 +364,18 @@ function render(){
           </div>
         </td>
       </tr>`).join("");
+  }
 
-  document.getElementById("k-total").textContent=data.length;
-  document.getElementById("k-open").textContent=data.filter(i=>i.status==="open").length;
-  document.getElementById("k-resolved").textContent=data.filter(i=>i.status==="resolved").length;
-  document.getElementById("k-partners").textContent=new Set(data.map(i=>i.partner)).size;
-  document.getElementById("k-journeys").textContent=new Set(data.filter(i=>i.status==="open").map(i=>i.journey)).size;
-  charts();
+  document.getElementById("k-total").textContent=allIncidents.length;
+  document.getElementById("k-open").textContent=allIncidents.filter(i=>i.status==="open").length;
+  document.getElementById("k-resolved").textContent=allIncidents.filter(i=>i.status==="resolved").length;
+  document.getElementById("k-partners").textContent=new Set(allIncidents.map(i=>i.partner)).size;
+  document.getElementById("k-journeys").textContent=new Set(allIncidents.filter(i=>i.status==="open").map(i=>i.journey)).size;
+
+  charts(filtered);
 }
 
-render();
+loadIncidents();
 </script>
 </body>
 </html>

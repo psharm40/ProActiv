@@ -1,0 +1,12 @@
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\SentinelLearning
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\SentinelLearning.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\SentinelLearning.deps.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\SentinelLearning.runtimeconfig.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\SentinelLearning.pdb
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\Amazon.Lambda.Core.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\Amazon.Lambda.DynamoDBEvents.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\Amazon.Lambda.Serialization.SystemTextJson.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\AWSSDK.BedrockRuntime.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\AWSSDK.Core.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\AWSSDK.DynamoDBv2.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Leg2\bin\Release\net10.0\publish\AWSSDK.SimpleEmail.dll

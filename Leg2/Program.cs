@@ -13,12 +13,12 @@ var dbClient = new AmazonDynamoDBClient(Amazon.RegionEndpoint.USEast1);
 var bedrockClient = new AmazonBedrockRuntimeClient(Amazon.RegionEndpoint.USEast1);
 var httpClient = new HttpClient();
 
-// ── GCHAT WEBHOOK (replace with real URL once space is created) ──
+// ── GCHAT WEBHOOK ──
 const string GCHAT_WEBHOOK = "https://chat.googleapis.com/v1/spaces/AAQAdrG3qdA/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=nu_ClKci8o5QnLhjpxZjsz8kFnMT7ppyIsycdc2AIgw";
 
 // ── ALERT EMAIL ──
-const string ALERT_TO_EMAIL = "proactiv-alerts@payactiv.com";
-const string ALERT_FROM_EMAIL = "proactiv-alerts@payactiv.com";
+const string ALERT_TO_EMAIL = "proactiv-alerts@mymonow.com";
+const string ALERT_FROM_EMAIL = "proactiv-alerts@mymonow.com";
 
 // ── PRE-FILTER KEYWORD MAP ──
 var journeyKeywords = new Dictionary<string, string[]>
@@ -225,12 +225,21 @@ async Task<Dictionary<string, string>?> ClassifyAndSave(
     - "internal_api_failure" — an internal service, API, or database threw an exception or timed out
     - "data_inconsistency" — data exists in the system but is incomplete, missing, or mismatched (e.g. pay rate not set, account not found)
     - "configuration_issue" — a system setting or configuration is missing or incorrect (e.g. pay period not configured, employer mapping missing)
+    - "expected_behavior" — the log describes the system correctly enforcing a security or business rule, not a defect (e.g. account lockout after repeated failed login attempts, rate limiting, expired sessions, intentional validation rejections). This is NOT a bug and does not need an engineering fix.
+
+    IMPORTANT — Distinguish real bugs from expected system behavior:
+    Some "errors" in the logs are not bugs — they are the system correctly enforcing security or business rules, working exactly as designed. Common examples: account lockouts after repeated failed login attempts (e.g. "User is locked", "failedLoginAttempts"), rate limiting, expired sessions, or intentional validation rejections.
+
+    If the log describes expected security or business rule behavior rather than a defect:
+    - Set ErrorType to "expected_behavior"
+    - Set Severity to "Low"
+    - RecommendedFix should clearly state that no code change is needed — this is intended system behavior, and the appropriate action is user-facing (e.g. "Direct the user to contact support to unlock their account" or "No action needed — system is working as designed")
 
     Severity (how critical is this incident to the business):
     - "Critical" — directly impacts user funds, payments, or transactions failing. Immediate action required.
     - "High" — enrollment, account linking, or authentication failures blocking users from accessing the platform.
     - "Medium" — MFA timeouts, webhook failures, background job failures. Important but not immediately blocking.
-    - "Low" — minor configuration warnings or non-blocking validation issues with no immediate user impact.
+    - "Low" — minor configuration warnings, non-blocking validation issues, or expected system behavior with no immediate user impact requiring engineering action.
 
     OUTPUT FIELDS:
     - IncidentId: use exactly "{incidentId}"
@@ -239,7 +248,7 @@ async Task<Dictionary<string, string>?> ClassifyAndSave(
     - ErrorType: MUST be exactly one of the ErrorType values above
     - Severity: MUST be exactly one of: Critical, High, Medium, Low
     - RootCause: one sentence explaining what went wrong in plain English
-    - RecommendedFix: one sentence telling an engineer exactly what to check or fix
+    - RecommendedFix: one sentence telling an engineer exactly what to check or fix (or stating no fix is needed if expected_behavior)
     - Status: always exactly "open"
     - CreatedAt: use exactly "{createdAt}"
 
@@ -310,7 +319,7 @@ async Task<Dictionary<string, string>?> ClassifyAndSave(
     // ── VALIDATION LAYER ──
     var validPartners   = new[] { "Paycor", "UKG", "OnShift" };
     var validJourneys   = new[] { "Enrollment", "Login", "MFA", "AccountLinking", "Transaction", "AddInstruments", "FundsNotAvailable", "Payroll", "Webhook", "BackgroundJob" };
-    var validErrorTypes = new[] { "payload_issue", "internal_api_failure", "data_inconsistency", "configuration_issue" };
+    var validErrorTypes = new[] { "payload_issue", "internal_api_failure", "data_inconsistency", "configuration_issue", "expected_behavior" };
     var validSeverities = new[] { "Critical", "High", "Medium", "Low" };
 
     var partner   = GetField("Partner");
@@ -374,12 +383,16 @@ async Task<Dictionary<string, string>?> ClassifyAndSave(
 
     Console.WriteLine("Saved.");
 
-    // ── ALERTING — notify on Critical or High severity ──
+    // ── ALERTING — notify on Critical or High severity only (expected_behavior is always Low, so it never alerts) ──
     if (severity == "Critical" || severity == "High")
     {
         Console.WriteLine($"\n=== Sending alerts for {severity} severity incident... ===");
         await SendGchatAlert(record, http);
         await SendEmailAlert(record);
+    }
+    else
+    {
+        Console.WriteLine($"\n[NO ALERT] Severity is {severity} — no alert sent.");
     }
 
     return record;
