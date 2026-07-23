@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "LsIEgdJbzNA=",
+  "dgSpecHash": "B0kyZ+Q3dws=",
   "success": true,
   "projectFilePath": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Leg2\\SentinelLearning.csproj",
   "expectedPackageFiles": [
@@ -9,23 +9,11 @@
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\amazon.lambda.serialization.systemtextjson\\3.0.0\\amazon.lambda.serialization.systemtextjson.3.0.0.nupkg.sha512",
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.bedrockruntime\\4.0.100.5\\awssdk.bedrockruntime.4.0.100.5.nupkg.sha512",
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.core\\4.0.100.6\\awssdk.core.4.0.100.6.nupkg.sha512",
-    "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.dynamodbv2\\4.0.101\\awssdk.dynamodbv2.4.0.101.nupkg.sha512",
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.dynamodbv2\\4.0.101.3\\awssdk.dynamodbv2.4.0.101.3.nupkg.sha512",
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.simpleemail\\4.0.100.5\\awssdk.simpleemail.4.0.100.5.nupkg.sha512",
-    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.netcore.app.host.linux-x64\\10.0.10\\microsoft.netcore.app.host.linux-x64.10.0.10.nupkg.sha512"
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.29\\microsoft.netcore.app.ref.8.0.29.nupkg.sha512",
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.29\\microsoft.windowsdesktop.app.ref.8.0.29.nupkg.sha512",
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.29\\microsoft.aspnetcore.app.ref.8.0.29.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1603",
-      "level": "Warning",
-      "message": "SentinelLearning depends on AWSSDK.DynamoDBv2 (>= 4.0.100.5) but AWSSDK.DynamoDBv2 4.0.100.5 was not found. AWSSDK.DynamoDBv2 4.0.101 was resolved instead.",
-      "projectPath": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Leg2\\SentinelLearning.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Leg2\\SentinelLearning.csproj",
-      "libraryId": "AWSSDK.DynamoDBv2",
-      "targetGraphs": [
-        "net10.0",
-        "net10.0/linux-x64"
-      ]
-    }
-  ]
+  "logs": []
 }

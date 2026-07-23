@@ -1,0 +1,9 @@
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\ProActivApi.deps.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\ProActivApi.runtimeconfig.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\ProActivApi.pdb
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\Amazon.Lambda.APIGatewayEvents.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\Amazon.Lambda.Core.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\Amazon.Lambda.Serialization.SystemTextJson.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\AWSSDK.Core.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\publish\AWSSDK.DynamoDBv2.dll

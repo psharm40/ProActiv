@@ -1,0 +1,13 @@
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Debug\net8.0\ProActivApi.deps.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Debug\net8.0\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Debug\net8.0\ProActivApi.pdb
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.csproj.AssemblyReference.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.AssemblyInfoInputs.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.AssemblyInfo.cs
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.csproj.CoreCompileInputs.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.sourcelink.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\refint\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ProActivApi.pdb
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Debug\net8.0\ref\ProActivApi.dll

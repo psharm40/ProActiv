@@ -1,0 +1,15 @@
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\linux-x64\ProActivApi.deps.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\linux-x64\ProActivApi.runtimeconfig.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\linux-x64\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\bin\Release\net8.0\linux-x64\ProActivApi.pdb
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.csproj.AssemblyReference.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.AssemblyInfoInputs.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.AssemblyInfo.cs
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.csproj.CoreCompileInputs.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.sourcelink.json
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\refint\ProActivApi.dll
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.pdb
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ProActivApi.genruntimeconfig.cache
+C:\Users\PoorviSharma\Documents\SentinelLearning\Api\ProActivApi\obj\Release\net8.0\linux-x64\ref\ProActivApi.dll

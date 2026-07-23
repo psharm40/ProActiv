@@ -1,0 +1,150 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0/linux-x64",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {},
+    ".NETCoreApp,Version=v8.0/linux-x64": {
+      "SentinelLearning/1.0.0": {
+        "dependencies": {
+          "AWSSDK.BedrockRuntime": "4.0.100.5",
+          "AWSSDK.Core": "4.0.100.6",
+          "AWSSDK.DynamoDBv2": "4.0.101.3",
+          "AWSSDK.SimpleEmail": "4.0.100.5",
+          "Amazon.Lambda.Core": "3.0.0",
+          "Amazon.Lambda.DynamoDBEvents": "4.0.0",
+          "Amazon.Lambda.Serialization.SystemTextJson": "3.0.0"
+        },
+        "runtime": {
+          "SentinelLearning.dll": {}
+        }
+      },
+      "Amazon.Lambda.Core/3.0.0": {
+        "runtime": {
+          "lib/net8.0/Amazon.Lambda.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Amazon.Lambda.DynamoDBEvents/4.0.0": {
+        "runtime": {
+          "lib/net8.0/Amazon.Lambda.DynamoDBEvents.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Amazon.Lambda.Serialization.SystemTextJson/3.0.0": {
+        "dependencies": {
+          "Amazon.Lambda.Core": "3.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Amazon.Lambda.Serialization.SystemTextJson.dll": {
+            "assemblyVersion": "0.0.0.0",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "AWSSDK.BedrockRuntime/4.0.100.5": {
+        "dependencies": {
+          "AWSSDK.Core": "4.0.100.6"
+        },
+        "runtime": {
+          "lib/net8.0/AWSSDK.BedrockRuntime.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.0.100.5"
+          }
+        }
+      },
+      "AWSSDK.Core/4.0.100.6": {
+        "runtime": {
+          "lib/net8.0/AWSSDK.Core.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.0.100.6"
+          }
+        }
+      },
+      "AWSSDK.DynamoDBv2/4.0.101.3": {
+        "dependencies": {
+          "AWSSDK.Core": "4.0.100.6"
+        },
+        "runtime": {
+          "lib/net8.0/AWSSDK.DynamoDBv2.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.0.101.3"
+          }
+        }
+      },
+      "AWSSDK.SimpleEmail/4.0.100.5": {
+        "dependencies": {
+          "AWSSDK.Core": "4.0.100.6"
+        },
+        "runtime": {
+          "lib/net8.0/AWSSDK.SimpleEmail.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "4.0.100.5"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "SentinelLearning/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Amazon.Lambda.Core/3.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2WxArNAPJBhs3ncxJh3K2UC1yrGqIiAtb+9qmS1XlyNC4sZeMZntB4/wgT1WOi2gN5jzasZwXSH9UK+Ft6o8SA==",
+      "path": "amazon.lambda.core/3.0.0",
+      "hashPath": "amazon.lambda.core.3.0.0.nupkg.sha512"
+    },
+    "Amazon.Lambda.DynamoDBEvents/4.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-D1ND+XYyQ4fgZqITcxVE/BekVKOXAb65pxslCHY3wG4Vof9p0hoie/B/CscfzUJFndU+82vO4X3Pf1QZiNHpEA==",
+      "path": "amazon.lambda.dynamodbevents/4.0.0",
+      "hashPath": "amazon.lambda.dynamodbevents.4.0.0.nupkg.sha512"
+    },
+    "Amazon.Lambda.Serialization.SystemTextJson/3.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-8lKS2w8Ww+Kq41mRmedL3lYLVr+UE0tzN2FwOigxKe+hzDbWJIMXZwVHwf53RsdFsYZlaTmW4WHE56W/1Fk3Hg==",
+      "path": "amazon.lambda.serialization.systemtextjson/3.0.0",
+      "hashPath": "amazon.lambda.serialization.systemtextjson.3.0.0.nupkg.sha512"
+    },
+    "AWSSDK.BedrockRuntime/4.0.100.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-IbBG9J7xjy0kKIstfI5jLPuQERreJVtKDkwCFF1VX41I8qVV7fxxpCic/oYAaEm/nZNlCLIFdQ1Vy0H44eIgzQ==",
+      "path": "awssdk.bedrockruntime/4.0.100.5",
+      "hashPath": "awssdk.bedrockruntime.4.0.100.5.nupkg.sha512"
+    },
+    "AWSSDK.Core/4.0.100.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-n5B+GywQ+B6E92ULn75KzF1Mn9USXZocgAkZ6NTDsYgHQFfXldC2+CBZgpg/by2OuuJ/TvEeRwHDCE+0xRBsFw==",
+      "path": "awssdk.core/4.0.100.6",
+      "hashPath": "awssdk.core.4.0.100.6.nupkg.sha512"
+    },
+    "AWSSDK.DynamoDBv2/4.0.101.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-JRTYN2xgYePc4Xc75RpypPYcMfs+5zabr94Apy/PWuvirpi6XFE93vwmyg9WzE3jteGE3uYQmKy9C7yPpuxeuw==",
+      "path": "awssdk.dynamodbv2/4.0.101.3",
+      "hashPath": "awssdk.dynamodbv2.4.0.101.3.nupkg.sha512"
+    },
+    "AWSSDK.SimpleEmail/4.0.100.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LNMbsBU79Uhh5R9jEK4RpRyKC7XLWBWZxVqa+CcvCtddjT+e1fd/9g8IJYp+zHHsTqboPUAh+obIu93tkvUAKQ==",
+      "path": "awssdk.simpleemail/4.0.100.5",
+      "hashPath": "awssdk.simpleemail.4.0.100.5.nupkg.sha512"
+    }
+  }
+}
