@@ -9,15 +9,15 @@ When errors occur in Payactiv's embedded partner flows (enrollment, login, trans
 ## Architecture
 
 ```
-CloudWatch Logs (payactiv/auth*, payactiv/plug*)
+CloudWatch Logs (payactiv/plug/stag, payactiv/authapi/qa, payactiv/authapi/stage)
         ↓
-Account-level Subscription Filter
+CloudWatch Subscription Filters (one per monitored log group)
         ↓
 Leg 1 — Log Detection (Python Lambda)
         ↓
-DynamoDB (ProActiv-BedrockPayloads)
+DynamoDB (ProActiv-BedrockPayloads, with Streams enabled)
         ↓
-Leg 2 — AI Classification (C# Lambda)
+Leg 2 — AI Classification (C# Lambda, triggered by DynamoDB Stream)
         ↓
 Amazon Bedrock (Claude Haiku 4.5)
         ↓
@@ -25,7 +25,7 @@ Validation Layer
         ↓
 DynamoDB (IncidentRecords)
         ↓
-Gchat + Email Alerts (Critical/High severity)  +  ProActiv Dashboard
+Gchat + Email Alerts (Critical/High severity only)  +  ProActiv Dashboard (via API Gateway + API Lambda)
 ```
 
 ## Project Structure
@@ -42,31 +42,40 @@ ProActiv/
 │   └── requirements.txt
 │
 ├── Leg2/                          — AI Reasoning & Validation (Poorvi)
-│   ├── Program.cs                 — Main classification pipeline
-│   ├── SentinelLearning.csproj    — .NET project file
-│   └── README.md                  — Leg 2 specific documentation
+│   ├── Program.cs                 — Function class with FunctionHandler, triggered by DynamoDB Stream
+│   └── SentinelLearning.csproj    — .NET 8 Lambda project file
 │
-├── cloudformation.yaml            — Infrastructure as code for both Lambdas
-├── dashboard.html                 — ProActiv incident dashboard
+├── Api/
+│   └── ProActivApi/
+│       ├── Program.cs             — API Lambda, reads IncidentRecords for the dashboard
+│       └── ProActivApi.csproj     — .NET 8 Lambda project file
+│
+├── cloudformation.yaml            — Infrastructure as code for all three Lambdas, IAM role,
+│                                     subscription filters, DynamoDB Stream trigger, and API Gateway
+├── dashboard.html                 — ProActiv incident dashboard (fetches live data from the API Lambda)
 └── README.md                      — This file
 ```
 
 ## How It Works
 
 ### Leg 1 — Log Detection (Mariam)
-An account-level CloudWatch subscription filter monitors all log groups matching the `/payactiv/auth*` and `/payactiv/plug*` prefixes. When an error is detected (matching keywords like `ERROR`, `Exception`, `Failed`, `Timeout`), a Lambda function:
+Individual CloudWatch subscription filters watch each monitored log group. When an error is detected (matching keywords like `ERROR`, `Exception`, `Failed`, `Timeout`), the Leg 1 Lambda:
 1. Decodes the CloudWatch payload
 2. Fetches surrounding log context (±30 seconds)
 3. Filters out noise (health checks, pings, debug logs)
-4. Writes the cleaned error and a structured Bedrock-ready payload to DynamoDB
+4. Writes the cleaned error and a structured Bedrock-ready payload to DynamoDB (`ProActiv-BedrockPayloads`)
 
 ### Leg 2 — AI Classification & Validation (Poorvi)
-Triggered by a DynamoDB Stream whenever Leg 1 writes a new record, this Lambda:
+Triggered automatically by a DynamoDB Stream whenever Leg 1 writes a new record, this Lambda:
 1. **Pre-filters** the log against known user journey keywords — logs that don't match any known journey are skipped before ever reaching Bedrock, saving API costs
 2. **Classifies** the incident using Amazon Bedrock (Claude Haiku 4.5) — determining partner, user journey, error type, severity, root cause, and recommended fix
-3. **Validates** every field against an approved allowlist before saving — preventing hallucinated or incorrect AI output from reaching the database
-4. **Saves** the classified incident to the `IncidentRecords` table
-5. **Alerts** the engineering team via Gchat and email for Critical or High severity incidents
+3. **Distinguishes real defects from expected system behavior** — for example, an account lockout after repeated failed login attempts is correctly classified as `expected_behavior` rather than a bug, and does not trigger an alert
+4. **Validates** every field against an approved allowlist before saving — preventing hallucinated or incorrect AI output from reaching the database
+5. **Saves** the classified incident to the `IncidentRecords` table
+6. **Alerts** the engineering team via Gchat and email, but only for Critical or High severity incidents
+
+### Dashboard API (Poorvi)
+A separate, lightweight Lambda sits behind API Gateway and serves classified incident data from `IncidentRecords` as JSON, so the dashboard can display live results in the browser.
 
 ## User Journeys Covered
 
@@ -89,38 +98,47 @@ Each incident saved to `IncidentRecords` includes:
 - `IncidentId` — unique identifier
 - `Partner` — Paycor, UKG, or OnShift
 - `UserJourney` — which business flow failed
-- `ErrorType` — payload_issue, internal_api_failure, data_inconsistency, or configuration_issue
+- `ErrorType` — payload_issue, internal_api_failure, data_inconsistency, configuration_issue, or expected_behavior
 - `Severity` — Critical, High, Medium, or Low
 - `RootCause` — plain-English explanation of what went wrong
-- `RecommendedFix` — actionable fix for an engineer
+- `RecommendedFix` — actionable fix for an engineer (or a note that no fix is needed, for expected_behavior)
 - `Status` — open or resolved
 - `CreatedAt` — timestamp
 
 ## Alerting
 
 Incidents classified as **Critical** or **High** severity automatically trigger:
-- A **Google Chat** notification to the engineering team space
-- An **email** to `proactiv-alerts@payactiv.com`, a distribution list including the engineering team
+- A **Google Chat** notification to the ProActiv Alerts space
+- An **email** to `proactiv-alerts@mymonow.com`
 
-This eliminates the need for engineers to manually check the dashboard — they're notified the moment something serious happens.
+Incidents classified as `expected_behavior` (e.g. account lockouts, rate limiting) are always Low severity and intentionally do not trigger alerts — this keeps the team from being paged for things that aren't actually broken, while still recording them in the dashboard for visibility.
 
 ## Tech Stack
 
-- **Leg 1:** Python, AWS Lambda, boto3
-- **Leg 2:** C# / .NET 8, AWS Lambda, direct Amazon Bedrock integration
+- **Leg 1:** Python 3.11, AWS Lambda, boto3
+- **Leg 2 & API:** C# / .NET 8, AWS Lambda, direct Amazon Bedrock integration
 - **AI Model:** Claude Haiku 4.5 via Amazon Bedrock
-- **Database:** AWS DynamoDB
+- **Database:** AWS DynamoDB (with Streams for Leg 1 → Leg 2 triggering)
 - **Infrastructure:** AWS CloudFormation
 - **Alerting:** Google Chat webhook, Amazon SES
-- **Dashboard:** HTML/CSS/JavaScript
+- **Dashboard:** HTML/CSS/JavaScript, served as a static file, fetching live data from an API Gateway endpoint
+
+## Currently Monitored Log Groups
+
+- `/payactiv/plug/stag`
+- `/payactiv/authapi/qa`
+- `/payactiv/authapi/stage`
+
+Additional log groups can be evaluated for relevance and added as individual subscription filters in the CloudFormation template.
 
 ## Deployment
 
 Infrastructure is defined in `cloudformation.yaml`, covering:
-- Both Lambda functions (Leg 1 and Leg 2)
+- All three Lambda functions (Leg 1, Leg 2, and the dashboard API)
 - A shared IAM execution role with least-privilege permissions
-- An account-level CloudWatch subscription filter (covers all current and future log groups matching the monitored prefixes — no template changes needed to add new log groups)
+- One CloudWatch subscription filter per monitored log group
 - A DynamoDB Stream trigger connecting Leg 1's output to Leg 2's input
+- An API Gateway HTTP API in front of the dashboard API Lambda
 
 ## Team
 
@@ -128,8 +146,14 @@ Infrastructure is defined in `cloudformation.yaml`, covering:
 |---|---|
 | Waqas Ahmed | Project lead, architecture |
 | Mariam Saeed | Leg 1 — Log detection & data pipeline |
-| Poorvi Sharma | Leg 2 — AI reasoning, classification, validation, alerting |
+| Poorvi Sharma | Leg 2 — AI reasoning, classification, validation, alerting, dashboard API |
 
 ## Status
 
-Both legs are built and tested independently. Full end-to-end integration is pending final infrastructure deployment via the CloudFormation template.
+Both legs are built and tested against real production staging logs. Leg 2 has correctly classified real bugs (e.g. a SQL column truncation error, an IAM permissions gap) as well as correctly identified expected system behavior (account lockouts) to avoid false alerts. Final infrastructure deployment is in progress — resolving a .NET runtime version mismatch and a Lambda handler configuration issue found during initial deployment.
+
+## What's Next
+
+- Expand log group coverage — evaluate additional log groups for relevance using the same keyword-matching approach used in the pre-filter
+- Incident tracking — log classified incidents somewhere the team can track resolution over time, since there is currently no dedicated engineering ticketing system
+- Deduplication and feedback — group related incidents from the same root cause, and let engineers confirm or correct classifications to improve accuracy over time
