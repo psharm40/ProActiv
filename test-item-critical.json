@@ -1,0 +1,5 @@
+{
+    "id": {"S": "test-critical-001"},
+    "payload": {"S": "{\"application\": \"PayActiv internal APIs\", \"errorMessage\": \"ERROR|PayActiv.Plug.Services.Implementations.TransactionService|TransactionService.ProcessPayment Method Failed. Exception: System.Exception: Payment processing failed. Insufficient funds in account. Transaction amount: $500.00, Available balance: $12.50. HTTP 402 returned to client.\", \"severity\": \"High\", \"routing\": \"backend-team-queue\", \"context\": {\"logGroup\": \"/payactiv/plug/stag\", \"logStream\": \"STAGING2025FE\", \"timestamp\": \"2026-07-23T21:30:00\", \"surroundingLogs\": []}}"},
+    "createdAt": {"S": "2026-07-23T21:30:00Z"}
+}
