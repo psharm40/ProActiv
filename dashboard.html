@@ -20,7 +20,7 @@
     --purple:#7c3aed;--purple-bg:#f5f3ff;
     --brand-light:#eff8ff;
   }
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:var(--surface);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+  body{font-family:'Circular',sans-serif;background:var(--surface);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
 
   nav{background:#fff;border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;align-items:center;height:64px;gap:2rem;position:sticky;top:0;z-index:10}
   .nav-logo img{height:26px;display:block}
@@ -120,6 +120,7 @@
   .b-expected{background:var(--green-bg);color:var(--green)}
   .b-open{background:#fef2f2;color:var(--red)}
   .b-resolved{background:var(--green-bg);color:var(--green)}
+  .b-user{background:#f0f4ff;color:#3b5998}
 
   .incident-id{font-family:'SF Mono','Courier New',monospace;font-size:12px;color:var(--heading);font-weight:700}
   .incident-age{font-size:11px;color:var(--muted);margin-top:2px}
@@ -191,6 +192,7 @@
       <select id="f-e" onchange="applyFiltersAndRender()"><option value="">All error types</option><option value="payload_issue">Payload issue</option><option value="internal_api_failure">Internal API failure</option><option value="data_inconsistency">Data inconsistency</option><option value="configuration_issue">Configuration issue</option><option value="expected_behavior">Expected behavior</option></select>
       <select id="f-s" onchange="applyFiltersAndRender()"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
       <select id="f-st" onchange="applyFiltersAndRender()"><option value="">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option></select>
+      <select id="f-t" onchange="applyFiltersAndRender()"><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="">All time</option></select>
       <button class="refresh-btn" onclick="loadIncidents()">Refresh</button>
     </div>
   </div>
@@ -202,13 +204,14 @@
         <th style="width:110px">Incident</th>
         <th style="width:95px">Severity</th>
         <th style="width:88px">Partner</th>
-        <th style="width:145px">Journey</th>
-        <th style="width:155px">Error type</th>
+        <th style="width:100px">Affected User</th>
+        <th style="width:130px">Journey</th>
+        <th style="width:140px">Error type</th>
         <th>Root cause</th>
         <th style="width:88px">Status</th>
         <th style="width:80px">Action</th>
       </tr></thead>
-      <tbody id="tbody"><tr><td colspan="9" class="loading">Loading incidents...</td></tr></tbody>
+      <tbody id="tbody"><tr><td colspan="10" class="loading">Loading incidents...</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -239,31 +242,36 @@ function ago(iso){
 
 async function loadIncidents(){
   document.getElementById("error-banner").innerHTML = "";
-  document.getElementById("tbody").innerHTML = `<tr><td colspan="9" class="loading">Loading incidents...</td></tr>`;
+  document.getElementById("tbody").innerHTML = `<tr><td colspan="10" class="loading">Loading incidents...</td></tr>`;
 
   try{
     const res = await fetch(API_URL);
     if(!res.ok) throw new Error(`API returned ${res.status}`);
     const data = await res.json();
 
-    allIncidents = data.map(item => ({
-      id: item.IncidentId || "",
-      partner: item.Partner || "",
-      journey: item.UserJourney || "",
-      et: item.ErrorType || "",
-      sev: item.Severity || "Medium",
-      rc: item.RootCause || "",
-      fix: item.RecommendedFix || "",
-      status: item.Status || "open",
-      ts: item.CreatedAt || new Date().toISOString()
-    }));
+    allIncidents = data
+        .filter(item => item.ErrorType !== "expected_behavior")
+        .sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt))
+        .map(item => ({
+            id: item.IncidentId || "",
+            partner: item.Partner || "",
+            journey: item.UserJourney || "",
+            et: item.ErrorType || "",
+            sev: item.Severity || "Medium",
+            rc: item.RootCause || "",
+            fix: item.RecommendedFix || "",
+            status: item.Status || "open",
+            ts: item.CreatedAt || new Date().toISOString(),
+            user: item.AffectedUserId || "",
+            corrId: item.CorrelationId || ""
+        }));
 
     applyFiltersAndRender();
   }catch(err){
     document.getElementById("error-banner").innerHTML =
       `<div class="error-banner">Could not load incidents from the API: ${err.message}</div>`;
     document.getElementById("tbody").innerHTML =
-      `<tr><td colspan="9" class="empty">No data available.</td></tr>`;
+      `<tr><td colspan="10" class="empty">No data available.</td></tr>`;
   }
 }
 
@@ -294,7 +302,7 @@ function charts(list){
       <span class="bar-count">${v}</span>
     </div>`).join("");
 
-  const ep={payload_issue:0,internal_api_failure:0,data_inconsistency:0,configuration_issue:0,expected_behavior:0};
+  const ep={payload_issue:0,internal_api_failure:0,data_inconsistency:0,configuration_issue:0};
   list.forEach(i=>{ if(ep[i.et] !== undefined) ep[i.et]++; });
   const tot=Object.values(ep).reduce((a,b)=>a+b,0) || 1;
   const r=34,cx=48,cy=48,sw=16,circ=2*Math.PI*r;
@@ -327,25 +335,30 @@ function applyFiltersAndRender(){
   const fe=document.getElementById("f-e").value;
   const fs=document.getElementById("f-s").value;
   const fst=document.getElementById("f-st").value;
+  const ft=document.getElementById("f-t").value;
 
+  const now=Date.now();
+  const timeMs=ft==="24h"?86400000:ft==="7d"?604800000:0;
   const filtered=allIncidents.filter(i=>
     (!fp||i.partner===fp)&&(!fj||i.journey===fj)&&
     (!fe||i.et===fe)&&(!fs||i.sev===fs)&&
-    (!fst||i.status===fst)
+    (!fst||i.status===fst)&&
+    (!timeMs||(now-new Date(i.ts).getTime())<timeMs)
   );
 
-  filtered.sort((a,b)=>(so[a.sev]??9)-(so[b.sev]??9));
+  filtered.sort((a,b)=>(so[a.sev]??9)-(so[b.sev]??9) || new Date(b.ts)-new Date(a.ts));
 
   const tbody=document.getElementById("tbody");
   if(!filtered.length){
-    tbody.innerHTML=`<tr><td colspan="9" class="empty">No incidents match the selected filters.</td></tr>`;
+    tbody.innerHTML=`<tr><td colspan="10" class="empty">No incidents match the selected filters.</td></tr>`;
   } else {
     tbody.innerHTML=filtered.map(i=>`
-      <tr class="inc-row" id="row-${i.id}" onclick="toggle('${i.id}')">
+      <tr class="inc-row" id="r-${i.id}" onclick="toggle('${i.id}')">
         <td><span class="expand">▶</span></td>
         <td><div class="incident-id">${i.id}</div><div class="incident-age">${ago(i.ts)}</div></td>
         <td><span class="sev-badge ${sc[i.sev]||''}"><span class="dot2"></span>${i.sev}</span></td>
         <td><span class="badge ${pc[i.partner]||''}">${i.partner}</span></td>
+        <td><span class="badge b-user">${i.user||"Unknown"}</span></td>
         <td>${i.journey}</td>
         <td><span class="badge ${ec[i.et]||''}">${el[i.et]||i.et}</span></td>
         <td class="root-preview">${i.rc.substring(0,88)}${i.rc.length>88?"…":""}</td>
@@ -353,10 +366,12 @@ function applyFiltersAndRender(){
         <td onclick="event.stopPropagation()"><button class="act-btn" onclick="resolve('${i.id}')">${i.status==="open"?"Resolve":"Reopen"}</button></td>
       </tr>
       <tr class="det-row hidden" id="d-${i.id}">
-        <td colspan="9">
+        <td colspan="10">
           <div class="det-inner">
             <div class="det-section"><label>Root cause</label><p>${i.rc}</p></div>
             <div class="det-section"><label>Recommended fix</label><p>${i.fix}</p></div>
+            <div class="det-section"><label>Correlation ID</label><p>${i.corrId||"N/A"}</p></div>
+            <div class="det-section"><label>Affected User</label><p>${i.user||"Unknown"}</p></div>
             <div class="det-actions">
               <button class="primary-btn" onclick="resolve('${i.id}')">${i.status==="open"?"Mark as resolved":"Reopen incident"}</button>
               <button class="ghost-btn" onclick="toggle('${i.id}')">Collapse</button>

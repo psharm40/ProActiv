@@ -22,11 +22,13 @@ namespace SentinelLearning;
 /// ProActiv-BedrockPayloads.
 ///
 /// Pipeline for each incoming record:
-///   1. Pre-filter   — skip logs that don't match a known user journey (saves Bedrock cost)
-///   2. Classify     — send the log to Claude Haiku via Amazon Bedrock for diagnosis
-///   3. Validate     — reject any AI output that doesn't match our approved value sets
-///   4. Save         — write the classified incident to IncidentRecords
-///   5. Alert        — notify the team via Gchat and email, but only for Critical/High severity
+///   1a. Error indicator check — skip logs with no error signals
+///   1b. Journey keyword check — skip logs that don't match known user journeys
+///   2.  Classify     — send the log to Claude Haiku via Amazon Bedrock for diagnosis
+///   3.  Validate     — reject any AI output that doesn't match our approved value sets
+///   4.  Deduplicate  — skip if an identical incident was already created within the last hour
+///   5.  Save         — write the classified incident to IncidentRecords
+///   6.  Alert        — notify the team via Gchat and email, but only for Critical/High severity
 /// </summary>
 public class Function
 {
@@ -46,16 +48,26 @@ public class Function
     private const string ALERT_FROM_EMAIL = "proactiv-alerts@mymonow.com";
 
     /// <summary>
-    /// Pre-filter keyword map.
+    /// Error-level indicators checked before journey keywords.
+    /// If a log contains none of these, it's likely a normal INFO-level request
+    /// that happens to mention a journey keyword like "Login" — not an actual error.
+    /// This first-stage check prevents unnecessary Bedrock API calls on healthy logs.
+    /// </summary>
+    private static readonly string[] ErrorIndicators = new[]
+    {
+        "ERROR", "Exception", "Failed", "Timeout", "500", "400",
+        "locked", "denied", "unauthorized", "NullReference", "StackTrace"
+    };
+
+    /// <summary>
+    /// Pre-filter keyword map (second-stage check).
     ///
-    /// Before any log is sent to Bedrock, we check whether it contains keywords
-    /// associated with a known user journey (Enrollment, Login, Transaction, etc).
-    /// If a log matches none of these — for example, a generic infrastructure or
-    /// startup error — it is skipped entirely and never reaches Bedrock.
+    /// After confirming the log contains an error indicator, we check whether it
+    /// also contains keywords associated with a known user journey. If it matches
+    /// none — for example, a generic infrastructure error — it is skipped entirely.
     ///
-    /// This keeps AI usage (and cost) scoped to logs we can meaningfully act on,
-    /// and prevents the AI from being asked to classify something outside its
-    /// intended domain (e.g. a low-level routing configuration error).
+    /// This two-stage approach keeps AI usage (and cost) scoped to logs that are
+    /// both genuinely error-level AND relevant to a known partner integration flow.
     /// </summary>
     private static readonly Dictionary<string, string[]> JourneyKeywords = new()
     {
@@ -143,9 +155,27 @@ public class Function
                 ? errorMessage
                 : $"{errorMessage}\n\nSurrounding context:\n{contextLogs}";
 
-            context.Logger.LogInformation($"Error message preview: {errorMessage[..Math.Min(100, errorMessage.Length)]}");
+            // ── CORRELATION ID & AFFECTED USER ──
+            // Leg 1 extracts the CorrelationId from the error log, queries CloudWatch
+            // for related logs sharing that CorrelationId, and searches them for an
+            // explicitly named user identifier (EmployeeID, UserID, etc.).
+            // Leg 2 simply reads these fields and passes them through to the incident
+            // record — no guessing, no inference, purely deterministic from the logs.
+            string correlationId = "";
+            if (payloadRoot.TryGetProperty("correlationId", out var corrEl))
+                correlationId = corrEl.GetString() ?? "";
 
-            var result = await ClassifyAndSave(fullLog, context);
+            string affectedUserId = "";
+            if (payloadRoot.TryGetProperty("affectedUserId", out var userEl))
+                affectedUserId = userEl.GetString() ?? "";
+
+            context.Logger.LogInformation($"Error message preview: {errorMessage[..Math.Min(100, errorMessage.Length)]}");
+            if (!string.IsNullOrEmpty(correlationId))
+                context.Logger.LogInformation($"CorrelationId: {correlationId}");
+            if (!string.IsNullOrEmpty(affectedUserId))
+                context.Logger.LogInformation($"AffectedUserId: {affectedUserId}");
+
+            var result = await ClassifyAndSave(fullLog, correlationId, affectedUserId, context);
 
             if (result != null)
             {
@@ -173,10 +203,10 @@ public class Function
             else
             {
                 // Null means one of: pre-filter rejected it, Bedrock call failed,
-                // JSON parsing failed, or validation failed. In all cases the raw
-                // record is intentionally left unprocessed so it can be inspected
-                // or retried later.
-                context.Logger.LogWarning($"Record {recordId} could not be classified, was filtered out, or failed validation.");
+                // JSON parsing failed, validation failed, or dedup caught it.
+                // In all cases the raw record is intentionally left unprocessed
+                // so it can be inspected or retried later.
+                context.Logger.LogWarning($"Record {recordId} could not be classified, was filtered out, deduplicated, or failed validation.");
             }
         }
 
@@ -185,19 +215,26 @@ public class Function
 
     /// <summary>
     /// Runs a single log through the full classification pipeline: pre-filter,
-    /// Bedrock classification, validation, and (if it passes) persistence and
-    /// alerting.
+    /// Bedrock classification, validation, deduplication, and (if it passes)
+    /// persistence and alerting.
     ///
     /// Returns the saved incident record, or null if the log was filtered out,
-    /// failed to classify, or failed validation.
+    /// failed to classify, was deduplicated, or failed validation.
     /// </summary>
-    private async Task<Dictionary<string, string>?> ClassifyAndSave(string logText, ILambdaContext context)
+    private async Task<Dictionary<string, string>?> ClassifyAndSave(
+        string logText, string correlationId, string affectedUserId, ILambdaContext context)
     {
-        // ── STEP 1: PRE-FILTER ──
-        // Cheap, local keyword check before spending a Bedrock API call.
-        // If nothing matches, this is very likely an infrastructure-level log
-        // (e.g. routing config, startup errors) rather than a partner integration
-        // failure ProActiv is designed to handle.
+        // ── STEP 1A: ERROR INDICATOR CHECK ──
+        var hasErrorSignal = ErrorIndicators.Any(indicator =>
+            logText.Contains(indicator, StringComparison.OrdinalIgnoreCase));
+
+        if (!hasErrorSignal)
+        {
+            context.Logger.LogInformation("[PRE-FILTER] Log contains no error indicators — skipping as likely normal activity.");
+            return null;
+        }
+
+        // ── STEP 1B: JOURNEY KEYWORD CHECK ──
         var matchedJourney = JourneyKeywords
             .FirstOrDefault(kvp => kvp.Value.Any(keyword => logText.Contains(keyword, StringComparison.OrdinalIgnoreCase)));
 
@@ -207,18 +244,12 @@ public class Function
             return null;
         }
 
-        context.Logger.LogInformation($"[PRE-FILTER] Matched user journey: {matchedJourney.Key} — proceeding to classification.");
+        context.Logger.LogInformation($"[PRE-FILTER] Matched error indicators + user journey: {matchedJourney.Key} — proceeding to classification.");
 
         var incidentId = $"INC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
         var createdAt = DateTime.UtcNow.ToString("o");
 
         // ── STEP 2: PROMPT ──
-        // This prompt is the core of Leg 2's reasoning. Beyond just classifying
-        // by partner/journey/error type, it also asks the model to distinguish
-        // between genuine defects and *expected* system behavior (e.g. an
-        // account lockout after repeated failed logins). Without this
-        // distinction, the system would page engineers for things that aren't
-        // actually broken — undermining trust in the alerts over time.
         var prompt = $"""
         You are an AI incident classifier for a fintech platform called Payactiv.
         Payactiv provides embedded financial wellness services inside partner applications (Paycor, UKG, OnShift).
@@ -316,9 +347,6 @@ public class Function
             return null;
         }
 
-        // Claude occasionally wraps its JSON response in markdown code fences
-        // despite instructions not to, and can sometimes truncate the closing
-        // brace. Both are cleaned up defensively here before parsing.
         rawJson = rawJson.Replace("```json", "").Replace("```", "").Trim();
         if (!rawJson.EndsWith("}"))
             rawJson = rawJson + "}";
@@ -341,13 +369,6 @@ public class Function
             root.TryGetProperty(key, out var val) ? val.GetString() ?? "" : "";
 
         // ── STEP 3: VALIDATION LAYER ──
-        // The model is instructed to only use these exact values, but AI output
-        // is never fully trusted by default. Every classification field is
-        // checked against an explicit allowlist before anything is saved —
-        // this is what prevents a hallucinated or malformed value (e.g. an
-        // invented ErrorType, or a raw exception class name instead of one of
-        // our defined categories) from ever reaching the database or
-        // triggering a bad alert.
         var validPartners   = new[] { "Paycor", "UKG", "OnShift" };
         var validJourneys   = new[] { "Enrollment", "Login", "MFA", "AccountLinking", "Transaction", "AddInstruments", "FundsNotAvailable", "Payroll", "Webhook", "BackgroundJob" };
         var validErrorTypes = new[] { "payload_issue", "internal_api_failure", "data_inconsistency", "configuration_issue", "expected_behavior" };
@@ -371,10 +392,52 @@ public class Function
             return null;
         }
 
-        // ── STEP 4: SAVE ──
-        var record = new Dictionary<string, string>
+        // ── STEP 4: DEDUPLICATION CHECK ──
+        // Generate a fingerprint from the classification fields plus the first 200
+        // characters of the raw log text. This catches repeated occurrences of the
+        // exact same error while still allowing genuinely different errors that share
+        // the same Partner/Journey/ErrorType to be saved separately.
+        var fingerprint = $"{partner}|{journey}|{errorType}|{logText[..Math.Min(200, logText.Length)]}";
+        var fingerprintHash = Convert.ToBase64String(
+            System.Security.Cryptography.SHA256.HashData(
+                Encoding.UTF8.GetBytes(fingerprint)))[..16];
+
+        var oneHourAgo = DateTime.UtcNow.AddHours(-1).ToString("o");
+        try
+        {
+            var recentScan = await DbClient.ScanAsync(new ScanRequest
+            {
+                TableName = "IncidentRecords",
+                FilterExpression = "Fingerprint = :fp AND CreatedAt > :t",
+                ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                {
+                    { ":fp", new AttributeValue { S = fingerprintHash } },
+                    { ":t", new AttributeValue { S = oneHourAgo } }
+                }
+            });
+
+            if (recentScan.Count > 0)
+            {
+                context.Logger.LogInformation($"[DEDUP] Skipping — identical incident (fingerprint: {fingerprintHash}) was already created within the last hour.");
+                return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            context.Logger.LogWarning($"[DEDUP WARNING] Could not check for duplicates: {ex.Message} — proceeding with save.");
+        }
+
+        // ── STEP 5: SAVE ──
+        // Include CorrelationId and AffectedUserId if provided by Leg 1.
+        // These fields are pass-through — Leg 2 does not guess or infer them,
+        // they come deterministically from the actual log data via Leg 1's
+        // CorrelationId lookup.
+        var incidentRecord = new Dictionary<string, string>
         {
             { "IncidentId",     GetField("IncidentId") },
+            { "Fingerprint",    fingerprintHash },
+            { "CorrelationId",  correlationId },
+            { "AffectedUserId", affectedUserId },
             { "Partner",        partner },
             { "UserJourney",    journey },
             { "ErrorType",      errorType },
@@ -385,48 +448,53 @@ public class Function
             { "CreatedAt",      DateTime.UtcNow.ToString("o") }
         };
 
-        context.Logger.LogInformation($"Saving {record["IncidentId"]} to DynamoDB...");
+        context.Logger.LogInformation($"Saving {incidentRecord["IncidentId"]} to DynamoDB...");
 
         await DbClient.PutItemAsync(new PutItemRequest
         {
             TableName = "IncidentRecords",
-            Item = record.ToDictionary(kvp => kvp.Key, kvp => new AttributeValue { S = kvp.Value })
+            Item = incidentRecord.ToDictionary(kvp => kvp.Key, kvp => new AttributeValue { S = kvp.Value })
         });
 
         context.Logger.LogInformation("Saved successfully.");
 
-        // ── STEP 5: ALERTING ──
+        // ── STEP 6: ALERTING ──
         // Only Critical/High severity incidents page the team. Because
         // expected_behavior is always classified as Low severity, incidents
         // like account lockouts are recorded for visibility in the dashboard
-        // but never fire a Gchat or email alert — this is what keeps the team
-        // from being paged for things that aren't actually broken.
+        // but never fire a Gchat or email alert.
         if (severity == "Critical" || severity == "High")
         {
             context.Logger.LogInformation($"Sending alerts for {severity} severity incident...");
-            await SendGchatAlert(record, context);
-            await SendEmailAlert(record, context);
+            await SendGchatAlert(incidentRecord, context);
+            await SendEmailAlert(incidentRecord, context);
         }
         else
         {
             context.Logger.LogInformation($"[NO ALERT] Severity is {severity} — no alert sent.");
         }
 
-        return record;
+        return incidentRecord;
     }
 
     /// <summary>
     /// Posts a formatted incident summary to the ProActiv Alerts Google Chat space.
+    /// Now includes AffectedUserId if available.
     /// </summary>
     private async Task SendGchatAlert(Dictionary<string, string> record, ILambdaContext context)
     {
         var severityEmoji = record["Severity"] == "Critical" ? "🔴" : "🟠";
+        var userLine = string.IsNullOrEmpty(record["AffectedUserId"])
+            ? ""
+            : $"*Affected User:* {record["AffectedUserId"]}\n";
+
         var message = new
         {
             text = $"{severityEmoji} *ProActiv Alert — {record["Severity"]} Incident Detected*\n\n" +
                    $"*Incident ID:* {record["IncidentId"]}\n" +
                    $"*Partner:* {record["Partner"]}\n" +
                    $"*Journey:* {record["UserJourney"]}\n" +
+                   userLine +
                    $"*Error Type:* {record["ErrorType"]}\n" +
                    $"*Root Cause:* {record["RootCause"]}\n" +
                    $"*Recommended Fix:* {record["RecommendedFix"]}\n" +
@@ -451,12 +519,15 @@ public class Function
 
     /// <summary>
     /// Sends a formatted incident summary email via Amazon SES to the
-    /// proactiv-alerts distribution list.
+    /// proactiv-alerts distribution list. Now includes AffectedUserId if available.
     /// </summary>
     private async Task SendEmailAlert(Dictionary<string, string> record, ILambdaContext context)
     {
         var sesClient = new AmazonSimpleEmailServiceClient(Amazon.RegionEndpoint.USEast1);
         var severityLabel = record["Severity"] == "Critical" ? "🔴 CRITICAL" : "🟠 HIGH";
+        var userLine = string.IsNullOrEmpty(record["AffectedUserId"])
+            ? ""
+            : $"    Affected User:    {record["AffectedUserId"]}\n";
 
         var subject = $"[ProActiv Alert] {severityLabel} — {record["UserJourney"]} incident detected ({record["Partner"]})";
 
@@ -472,7 +543,7 @@ public class Function
         Error Type:        {record["ErrorType"]}
         Severity:          {record["Severity"]}
         Detected at:       {record["CreatedAt"]}
-
+        {userLine}
         Root Cause:
         {record["RootCause"]}
 
