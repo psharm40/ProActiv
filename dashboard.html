@@ -275,10 +275,25 @@ async function loadIncidents(){
   }
 }
 
-function resolve(id){
+async function resolve(id){
   const i=allIncidents.find(x=>x.id===id);
-  if(i) i.status=i.status==="open"?"resolved":"open";
-  applyFiltersAndRender();
+  if(!i) return;
+  const newStatus=i.status==="open"?"resolved":"open";
+  try{
+    const res=await fetch(API_URL.replace("/incidents","/incidents"),{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({IncidentId:id,Status:newStatus})
+    });
+    if(res.ok){
+      i.status=newStatus;
+      applyFiltersAndRender();
+    }else{
+      console.error("Failed to update:",await res.text());
+    }
+  }catch(err){
+    console.error("Error updating incident:",err);
+  }
 }
 
 function toggle(id){

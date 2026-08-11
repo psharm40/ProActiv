@@ -161,13 +161,25 @@ public class Function
             // explicitly named user identifier (EmployeeID, UserID, etc.).
             // Leg 2 simply reads these fields and passes them through to the incident
             // record — no guessing, no inference, purely deterministic from the logs.
+            // Extract CorrelationId directly from the log text.
+            // Log format: timestamp|environment|CorrelationId|otherGUID||level|service|message
+            // The CorrelationId is the third pipe-delimited field and follows a GUID pattern.
             string correlationId = "";
-            if (payloadRoot.TryGetProperty("correlationId", out var corrEl))
-                correlationId = corrEl.GetString() ?? "";
+            try
+            {
+                var logParts = errorMessage.Split('|');
+                if (logParts.Length > 2)
+                {
+                    var candidate = logParts[2].Trim();
+                    if (Guid.TryParse(candidate, out _))
+                        correlationId = candidate;
+                }
+            }
+            catch { /* If parsing fails, leave correlationId empty */ }
 
+            // AffectedUserId requires a CloudWatch lookup by CorrelationId — not yet implemented.
+            // For now, engineers can use the CorrelationId to trace related logs manually.
             string affectedUserId = "";
-            if (payloadRoot.TryGetProperty("affectedUserId", out var userEl))
-                affectedUserId = userEl.GetString() ?? "";
 
             context.Logger.LogInformation($"Error message preview: {errorMessage[..Math.Min(100, errorMessage.Length)]}");
             if (!string.IsNullOrEmpty(correlationId))

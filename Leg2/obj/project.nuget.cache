@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "B0kyZ+Q3dws=",
+  "dgSpecHash": "7PBej+Qii34=",
   "success": true,
   "projectFilePath": "C:\\Users\\PoorviSharma\\Documents\\SentinelLearning\\Leg2\\SentinelLearning.csproj",
   "expectedPackageFiles": [
@@ -11,9 +11,9 @@
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.core\\4.0.100.6\\awssdk.core.4.0.100.6.nupkg.sha512",
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.dynamodbv2\\4.0.101.3\\awssdk.dynamodbv2.4.0.101.3.nupkg.sha512",
     "C:\\Users\\PoorviSharma\\.nuget\\packages\\awssdk.simpleemail\\4.0.100.5\\awssdk.simpleemail.4.0.100.5.nupkg.sha512",
-    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.29\\microsoft.netcore.app.ref.8.0.29.nupkg.sha512",
-    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.29\\microsoft.windowsdesktop.app.ref.8.0.29.nupkg.sha512",
-    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.29\\microsoft.aspnetcore.app.ref.8.0.29.nupkg.sha512"
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.30\\microsoft.netcore.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.30\\microsoft.windowsdesktop.app.ref.8.0.30.nupkg.sha512",
+    "C:\\Users\\PoorviSharma\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.30\\microsoft.aspnetcore.app.ref.8.0.30.nupkg.sha512"
   ],
   "logs": []
 }
