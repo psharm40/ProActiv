@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SentinelLearning")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+30b9f54f42f78a6a6c8a521279a72ff7f2672f27")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9a5c3039494139f3ba05c149d3525e4ed9947885")]
 [assembly: System.Reflection.AssemblyProductAttribute("SentinelLearning")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SentinelLearning")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

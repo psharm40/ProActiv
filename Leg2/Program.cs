@@ -28,6 +28,15 @@ namespace SentinelLearning;
 ///   4.  Deduplicate  — skip if same partner/journey/errorType was created within the last hour
 ///   5.  Save         — write the classified incident to IncidentRecords
 ///   6.  Alert        — notify the team via Gchat and email for Critical/High severity only
+///
+/// NOTE ON FIELD OWNERSHIP:
+/// This Lambda (the LLM path) owns: WhatsHappening, RootCause, DiagnosisConfidence,
+/// RecommendedFix, Partner, UserJourney, ErrorType, Severity.
+/// It initializes — but never writes to again — the engineer-owned fields:
+/// Status, EngineeringNotes, AssignedTo, ResolvedAt, ClassificationFeedback,
+/// ClassificationFeedbackAt. Those are only ever updated
+/// by a human via the API Lambda (Api/ProActivApi/Program.cs), since Leg 2 only
+/// runs once, on INSERT, and never re-fires for an existing record.
 /// </summary>
 public class Function
 {
@@ -45,6 +54,10 @@ public class Function
     // Email alert recipient/sender — under the verified mymonow.com SES domain.
     private const string ALERT_TO_EMAIL = "proactiv-alerts@mymonow.com";
     private const string ALERT_FROM_EMAIL = "proactiv-alerts@mymonow.com";
+
+    // Shown when the LLM cannot pinpoint a cause from the log — kept as a constant
+    // so the dashboard/API can reliably detect this state if needed later.
+    private const string NO_ROOT_CAUSE_TEXT = "No specific root cause identified — see \"What's happening\"";
 
     /// <summary>
     /// Error-level indicators checked before journey keywords.
@@ -162,7 +175,7 @@ public class Function
 
             if (result != null)
             {
-                context.Logger.LogInformation($"Classified: {result["IncidentId"]} | {result["Partner"]} | {result["UserJourney"]} | {result["ErrorType"]} | {result["Severity"]}");
+                context.Logger.LogInformation($"Classified: {result["IncidentId"]} | {result["Partner"]} | {result["UserJourney"]} | {result["ErrorType"]} | {result["Severity"]} | {result["DiagnosisConfidence"]}");
 
                 await DbClient.UpdateItemAsync(new UpdateItemRequest
                 {
@@ -271,7 +284,27 @@ public class Function
         - "Medium" — MFA timeouts, webhook failures, background job failures
         - "Low" — minor configuration warnings, non-blocking issues, or expected behavior
 
-        PAYACTIV-SPECIFIC CONTEXT — use this knowledge to give targeted, specific fixes:
+        WhatsHappening vs RootCause — these are DIFFERENT fields and must not be conflated:
+        - "WhatsHappening" is ALWAYS populated. It is a plain-language description of what was
+          OBSERVED in the log — the symptom, not a diagnosis. Write only what the log actually shows.
+        - "RootCause" is a diagnosis. Only populate it with an actual cause if the log gives you
+          enough to genuinely pinpoint one (a specific error code, exception type, named missing
+          field, or a known Payactiv failure pattern from the context below). If the log is a
+          generic/opaque failure with no such detail, do NOT guess or restate the symptom as if it
+          were a cause — instead set RootCause to exactly this string:
+          "No specific root cause identified — see \"What's happening\""
+
+        DiagnosisConfidence — how certain you are that RootCause is an actual diagnosis, not a guess:
+        - "confirmed" — the log contains a specific error code, exception type, or named field that
+          pinpoints the cause with high certainty
+        - "likely" — the log points strongly toward a known failure pattern (see Payactiv context
+          below) but lacks a specific code/detail to fully confirm it
+        - "insufficient_data" — the log only shows a generic/opaque failure (e.g. "failed to
+          complete", no response code, no exception detail) with no way to determine why.
+          When this is the case, RootCause MUST be the exact "No specific root cause identified"
+          string above — never a restated symptom dressed up as a cause.
+
+        PAYACTIV-SPECIFIC CONTEXT — use this knowledge to give targeted, specific diagnoses and fixes:
 
         Infrastructure:
         - IAM role 'EC2InstanceWatcher' (assumed-role/EC2InstanceWatcher) runs on EC2 instances
@@ -283,25 +316,40 @@ public class Function
         Known services and their common failure patterns:
         - HRISService.HRISClientConfiguration calls AWSSecretManager.GetAWSSecret to fetch credentials. When it fails, it's almost always because EC2InstanceWatcher lacks secretsmanager:GetSecretValue on a specific secret. The fix is to add that permission to the role policy scoped to the exact secret ARN: arn:aws:secretsmanager:us-east-1:153132497599:secret:[secret-name]
         - UserService.SaveDeviceInfo calls stored procedure 'users.SaveClientMachineInfoWithUADId'. SQL error 8152 (String or binary data would be truncated) at line 100 means a column in the ClientMachine table is too narrow. The fix is ALTER TABLE to widen the specific column.
-        - TransactionService processes payments via PerceptClient. ResponseCode 3 means downstream bank transfer was rejected. Endpoint: /api/Transactions/History
+        - TransactionService processes payments via PerceptClient. ResponseCode 3 means downstream bank transfer was rejected. Endpoint: /api/Transactions/History. If PerceptClient returns a generic failure with NO response code or detail, that is insufficient_data — do not guess why the transfer failed.
         - EnrollmentService / EnrollmentServiceV2.CreateUserV2 handles enrollment. Endpoint: /api/Enrollments/Create. Uses PerceptRepository.GetEmployeeByParams for employee lookup. EnrollmentFailureReason 'UserNotFound' means the employee was not found in the partner's HRIS system.
         - InstrumentService serves /api/Instruments/InstrumentsAndTypes/Get for bank accounts and cards
         - AuthService handles login at /api/Auth/token/create. HTTP 500 with 'User is locked' and 'failedLoginAttempts' is expected_behavior — account lockout, not a bug.
 
         CloudWatch log format: timestamp|environment|CorrelationId|otherGUID||level|service|message
 
-        When writing RootCause — don't restate the error, explain WHY:
-        - BAD: "The API call failed with an error"
-        - GOOD: "EC2InstanceWatcher role is missing secretsmanager:GetSecretValue on Staging/Mymo/PlugAPIundo, preventing HRISService from fetching API credentials needed for enrollment"
-        - BAD: "String or binary data would be truncated"
-        - GOOD: "A column in the ClientMachine table (likely ClientIP or UserAgent) is too narrow for the concatenated value being inserted by users.SaveClientMachineInfoWithUADId at line 100"
+        Examples of the WhatsHappening / RootCause / DiagnosisConfidence split:
 
-        When writing RecommendedFix — give the specific action, not generic advice:
-        - BAD: "Update the IAM policy to grant the missing permission"
-        - GOOD: "Run: aws iam put-role-policy to add secretsmanager:GetSecretValue for arn:aws:secretsmanager:us-east-1:153132497599:secret:Staging/Mymo/PlugAPIundo to the EC2InstanceWatcher role"
-        - BAD: "Investigate the database schema"
-        - GOOD: "Run: ALTER TABLE ClientMachine ALTER COLUMN ClientIP NVARCHAR(500) on SQL Server 54.162.1.143 to accommodate the longer concatenated IP values"
-        - If the log doesn't contain enough detail for a specific fix, say exactly what additional information is needed and where to find it
+        Example A — confirmed:
+          Log shows: AWSSecretManager.GetAWSSecret threw AccessDeniedException for secret Staging/Mymo/PlugAPIundo
+          WhatsHappening: "HRISService failed to fetch API credentials — AWSSecretManager.GetAWSSecret threw AccessDeniedException."
+          RootCause: "EC2InstanceWatcher role is missing secretsmanager:GetSecretValue on Staging/Mymo/PlugAPIundo, preventing HRISService from fetching API credentials."
+          DiagnosisConfidence: "confirmed"
+
+        Example B — likely:
+          Log shows: PerceptClient.ProcessTransaction returned ResponseCode 3
+          WhatsHappening: "TransactionService's call to PerceptClient.ProcessTransaction failed with ResponseCode 3."
+          RootCause: "ResponseCode 3 indicates the downstream bank rejected the transfer, consistent with an issue on the receiving bank/card side rather than Payactiv's system."
+          DiagnosisConfidence: "likely"
+
+        Example C — insufficient_data (matches the case that must NOT be treated as diagnosed):
+          Log shows: PerceptClient.ProcessTransaction failed to complete the bank transfer, generic failure, no code
+          WhatsHappening: "TransactionService's call to PerceptClient.ProcessTransaction failed to complete the bank transfer; the log does not include a response code or exception detail."
+          RootCause: "No specific root cause identified — see \"What's happening\""
+          DiagnosisConfidence: "insufficient_data"
+          RecommendedFix: "Check Percept's own service logs for the correlating request around this timestamp, and add response-code/error-detail logging to PerceptClient's failure handler so future occurrences are diagnosable from this log alone."
+
+        When writing RecommendedFix:
+        - If DiagnosisConfidence is "confirmed" or "likely", give the specific action:
+          - GOOD: "Run: aws iam put-role-policy to add secretsmanager:GetSecretValue for arn:aws:secretsmanager:us-east-1:153132497599:secret:Staging/Mymo/PlugAPIundo to the EC2InstanceWatcher role"
+          - GOOD: "Run: ALTER TABLE ClientMachine ALTER COLUMN ClientIP NVARCHAR(500) on SQL Server 54.162.1.143 to accommodate the longer concatenated IP values"
+        - If DiagnosisConfidence is "insufficient_data", RecommendedFix should say exactly what
+          additional information is needed and where to find it (not a fabricated fix for an unknown cause).
 
         OUTPUT FIELDS:
         - IncidentId: use exactly "{incidentId}"
@@ -309,8 +357,10 @@ public class Function
         - UserJourney: MUST be exactly one of the UserJourney values above
         - ErrorType: MUST be exactly one of the ErrorType values above
         - Severity: MUST be exactly one of: Critical, High, Medium, Low
-        - RootCause: one sentence explaining the specific technical root cause — use Payactiv context above
-        - RecommendedFix: the specific command, file, setting, or action needed — use Payactiv context above
+        - WhatsHappening: one or two sentences, always populated, describing only the observed symptom
+        - RootCause: the diagnosis if confirmed/likely, otherwise exactly the "No specific root cause identified" string
+        - DiagnosisConfidence: MUST be exactly one of: confirmed, likely, insufficient_data
+        - RecommendedFix: the specific action if a cause is known, or what data is needed if not
         - Status: always exactly "open"
         - CreatedAt: use exactly "{createdAt}"
 
@@ -327,28 +377,55 @@ public class Function
             messages = new[] { new { role = "user", content = prompt } }
         });
 
-        var bedrockRequest = new InvokeModelRequest
-        {
-            ModelId = "us.anthropic.claude-haiku-4-5-20251001-v1:0",
-            Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(requestBody)),
-            ContentType = "application/json"
-        };
+        // Retry transient Bedrock failures with bounded exponential backoff.
+        // A fresh request/body stream is created for each attempt because the stream
+        // is consumed by InvokeModelAsync.
+        const int maxBedrockAttempts = 3;
+        string? rawJson = null;
 
-        string rawJson;
-        try
+        for (var attempt = 1; attempt <= maxBedrockAttempts; attempt++)
         {
-            var bedrockResponse = await BedrockClient.InvokeModelAsync(bedrockRequest);
-            var responseBody = await new StreamReader(bedrockResponse.Body).ReadToEndAsync();
-            var responseDoc = JsonDocument.Parse(responseBody);
-            rawJson = responseDoc.RootElement
-                .GetProperty("content")[0]
-                .GetProperty("text")
-                .GetString()!
-                .Trim();
+            try
+            {
+                var bedrockRequest = new InvokeModelRequest
+                {
+                    ModelId = "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+                    Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(requestBody)),
+                    ContentType = "application/json"
+                };
+
+                var bedrockResponse = await BedrockClient.InvokeModelAsync(bedrockRequest);
+                var responseBody = await new StreamReader(bedrockResponse.Body).ReadToEndAsync();
+                var responseDoc = JsonDocument.Parse(responseBody);
+                rawJson = responseDoc.RootElement
+                    .GetProperty("content")[0]
+                    .GetProperty("text")
+                    .GetString()!
+                    .Trim();
+
+                if (attempt > 1)
+                    context.Logger.LogInformation($"Bedrock call succeeded on attempt {attempt}/{maxBedrockAttempts}.");
+
+                break;
+            }
+            catch (Exception ex)
+            {
+                if (attempt == maxBedrockAttempts)
+                {
+                    context.Logger.LogError($"Bedrock call failed after {maxBedrockAttempts} attempts: {ex.Message}");
+                    return null;
+                }
+
+                var delaySeconds = (int)Math.Pow(2, attempt - 1); // 1s, then 2s
+                context.Logger.LogWarning(
+                    $"Bedrock call attempt {attempt}/{maxBedrockAttempts} failed: {ex.Message}. Retrying in {delaySeconds}s...");
+                await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+            }
         }
-        catch (Exception ex)
+
+        if (string.IsNullOrWhiteSpace(rawJson))
         {
-            context.Logger.LogError($"Bedrock call failed: {ex.Message}");
+            context.Logger.LogError("Bedrock returned no classification text after retries.");
             return null;
         }
 
@@ -374,15 +451,19 @@ public class Function
             root.TryGetProperty(key, out var val) ? val.GetString() ?? "" : "";
 
         // ── STEP 3: VALIDATION LAYER ──
-        var validPartners   = new[] { "Paycor", "UKG", "OnShift" };
-        var validJourneys   = new[] { "Enrollment", "Login", "MFA", "AccountLinking", "Transaction", "AddInstruments", "FundsNotAvailable", "Payroll", "Webhook", "BackgroundJob" };
-        var validErrorTypes = new[] { "payload_issue", "internal_api_failure", "data_inconsistency", "configuration_issue", "expected_behavior" };
-        var validSeverities = new[] { "Critical", "High", "Medium", "Low" };
+        var validPartners            = new[] { "Paycor", "UKG", "OnShift" };
+        var validJourneys            = new[] { "Enrollment", "Login", "MFA", "AccountLinking", "Transaction", "AddInstruments", "FundsNotAvailable", "Payroll", "Webhook", "BackgroundJob" };
+        var validErrorTypes          = new[] { "payload_issue", "internal_api_failure", "data_inconsistency", "configuration_issue", "expected_behavior" };
+        var validSeverities          = new[] { "Critical", "High", "Medium", "Low" };
+        var validDiagnosisConfidence = new[] { "confirmed", "likely", "insufficient_data" };
 
-        var partner   = GetField("Partner");
-        var journey   = GetField("UserJourney");
-        var errorType = GetField("ErrorType");
-        var severity  = GetField("Severity");
+        var partner              = GetField("Partner");
+        var journey               = GetField("UserJourney");
+        var errorType             = GetField("ErrorType");
+        var severity               = GetField("Severity");
+        var diagnosisConfidence   = GetField("DiagnosisConfidence");
+        var rootCause              = GetField("RootCause");
+        var whatsHappening        = GetField("WhatsHappening");
 
         var validationPassed = true;
 
@@ -390,6 +471,21 @@ public class Function
         if (!validJourneys.Contains(journey)) { context.Logger.LogWarning($"[VALIDATION FAILED] Invalid UserJourney: '{journey}'"); validationPassed = false; }
         if (!validErrorTypes.Contains(errorType)) { context.Logger.LogWarning($"[VALIDATION FAILED] Invalid ErrorType: '{errorType}'"); validationPassed = false; }
         if (!validSeverities.Contains(severity)) { context.Logger.LogWarning($"[VALIDATION FAILED] Invalid Severity: '{severity}'"); validationPassed = false; }
+        if (!validDiagnosisConfidence.Contains(diagnosisConfidence)) { context.Logger.LogWarning($"[VALIDATION FAILED] Invalid DiagnosisConfidence: '{diagnosisConfidence}'"); validationPassed = false; }
+        if (string.IsNullOrWhiteSpace(whatsHappening)) { context.Logger.LogWarning("[VALIDATION FAILED] WhatsHappening was empty."); validationPassed = false; }
+
+        // Enforce the contract server-side too — don't just trust the model to have followed the
+        // prompt. If it claims insufficient_data but still wrote a real-looking root cause, or
+        // vice versa, normalize it rather than rejecting the whole incident.
+        if (diagnosisConfidence == "insufficient_data" && rootCause != NO_ROOT_CAUSE_TEXT)
+        {
+            context.Logger.LogInformation("[NORMALIZE] DiagnosisConfidence was insufficient_data but RootCause was populated — overwriting RootCause with the standard 'not identified' text.");
+            rootCause = NO_ROOT_CAUSE_TEXT;
+        }
+        if (string.IsNullOrWhiteSpace(rootCause))
+        {
+            rootCause = NO_ROOT_CAUSE_TEXT;
+        }
 
         if (!validationPassed)
         {
@@ -432,20 +528,33 @@ public class Function
         }
 
         // ── STEP 5: SAVE ──
+        // Fields below are split by who owns them:
+        //   LLM-owned (written here, never touched again by this Lambda after this point)
+        //   Engineer-owned (initialized empty/default here; only ever changed via the API Lambda)
         var incidentRecord = new Dictionary<string, string>
         {
-            { "IncidentId",     GetField("IncidentId") },
-            { "Fingerprint",    fingerprintHash },
-            { "CorrelationId",  correlationId },
-            { "AffectedUserId", affectedUserId },
-            { "Partner",        partner },
-            { "UserJourney",    journey },
-            { "ErrorType",      errorType },
-            { "Severity",       severity },
-            { "RootCause",      GetField("RootCause") },
-            { "RecommendedFix", GetField("RecommendedFix") },
-            { "Status",         "open" },
-            { "CreatedAt",      DateTime.UtcNow.ToString("o") }
+            // LLM-owned
+            { "IncidentId",          GetField("IncidentId") },
+            { "Fingerprint",         fingerprintHash },
+            { "CorrelationId",       correlationId },
+            { "AffectedUserId",      affectedUserId },
+            { "Partner",             partner },
+            { "UserJourney",         journey },
+            { "ErrorType",           errorType },
+            { "Severity",            severity },
+            { "WhatsHappening",      whatsHappening },
+            { "RootCause",           rootCause },
+            { "DiagnosisConfidence", diagnosisConfidence },
+            { "RecommendedFix",      GetField("RecommendedFix") },
+            { "CreatedAt",           DateTime.UtcNow.ToString("o") },
+
+            // Engineer-owned — initialized here, updated only via the API Lambda
+            { "Status",              "open" },        // open | in_progress | resolved
+            { "EngineeringNotes",       "[]" },       // JSON array of {timestamp, note}, engineer-authored
+            { "AssignedTo",             "" },         // engineer's name, set when they pick up the call
+            { "ResolvedAt",             "" },         // set by the API Lambda when Status -> resolved
+            { "ClassificationFeedback", "" },         // "" | correct | incorrect — engineer-owned
+            { "ClassificationFeedbackAt", "" }        // timestamp of latest classification feedback
         };
 
         context.Logger.LogInformation($"Saving {incidentRecord["IncidentId"]} to DynamoDB...");
@@ -491,7 +600,8 @@ public class Function
                    $"*Journey:* {record["UserJourney"]}\n" +
                    userLine +
                    $"*Error Type:* {record["ErrorType"]}\n" +
-                   $"*Root Cause:* {record["RootCause"]}\n" +
+                   $"*What's Happening:* {record["WhatsHappening"]}\n" +
+                   $"*Root Cause ({record["DiagnosisConfidence"]}):* {record["RootCause"]}\n" +
                    $"*Recommended Fix:* {record["RecommendedFix"]}\n" +
                    $"*Time:* {record["CreatedAt"]}\n\n" +
                    $"Please review the ProActiv dashboard for full details."
@@ -538,7 +648,10 @@ public class Function
         Severity:          {record["Severity"]}
         Detected at:       {record["CreatedAt"]}
         {userLine}
-        Root Cause:
+        What's Happening:
+        {record["WhatsHappening"]}
+
+        Root Cause (confidence: {record["DiagnosisConfidence"]}):
         {record["RootCause"]}
 
         Recommended Fix:

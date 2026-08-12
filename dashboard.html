@@ -36,7 +36,7 @@
 
   .body{max-width:1440px;margin:0 auto;padding:0 2.5rem 3rem}
 
-  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-1.5rem;margin-bottom:2rem}
+  .kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:-1.5rem;margin-bottom:2rem}
   .kpi{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
   .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:600;margin-bottom:8px}
   .kpi-value{font-size:30px;font-weight:700;line-height:1;margin-bottom:5px}
@@ -94,10 +94,31 @@
   tr.inc-row:hover td{background:var(--brand-light)}
   tr.det-row td{background:#fafbfc;padding:0}
   tr.det-row.hidden{display:none}
-  .det-inner{padding:20px 20px 20px 54px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  .det-section label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;display:block;margin-bottom:7px}
+  .det-inner{padding:20px 20px 24px 54px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .det-section label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:7px}
   .det-section p{font-size:13px;color:var(--text);line-height:1.75}
-  .det-actions{grid-column:1/-1;display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--border)}
+  .det-section p.rc-unknown{color:var(--muted);font-style:italic}
+
+  .conf-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:4px;font-size:9px;font-weight:700;text-transform:none;letter-spacing:0.2px}
+  .conf-confirmed{background:var(--green-bg);color:var(--green)}
+  .conf-likely{background:var(--amber-bg);color:var(--amber)}
+  .conf-insufficient{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+
+  .case-panel{grid-column:1/-1;border-top:1px solid var(--border);padding-top:16px;margin-top:2px}
+  .case-panel-title{font-size:11px;color:var(--heading);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;margin-bottom:14px}
+  .case-row{display:grid;grid-template-columns:200px 1fr;gap:16px;margin-bottom:16px}
+  .case-field label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:700;display:block;margin-bottom:6px}
+  .case-field select,.case-field input[type=text]{width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text)}
+  .case-field .assign-row{display:flex;gap:6px}
+  .case-field .assign-row input{flex:1}
+
+  .notes-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:180px;overflow-y:auto}
+  .note-item{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+  .note-meta{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}
+  .note-text{font-size:12.5px;color:var(--text);white-space:pre-wrap}
+  .note-empty{font-size:12px;color:var(--muted);font-style:italic;padding:6px 0}
+  .note-add textarea{width:100%;min-height:56px;padding:9px 11px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:12.5px;resize:vertical;margin-bottom:8px}
+  .note-add textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,151,250,0.12)}
 
   .expand{color:var(--muted);font-size:11px;transition:transform 0.18s;display:inline-block}
   .expanded .expand{transform:rotate(90deg)}
@@ -119,18 +140,20 @@
   .b-config{background:var(--purple-bg);color:var(--purple)}
   .b-expected{background:var(--green-bg);color:var(--green)}
   .b-open{background:#fef2f2;color:var(--red)}
+  .b-inprogress{background:var(--amber-bg);color:var(--amber)}
   .b-resolved{background:var(--green-bg);color:var(--green)}
   .b-user{background:#f0f4ff;color:#3b5998}
+  .b-assigned{background:var(--brand-light);color:var(--heading)}
 
   .incident-id{font-family:'SF Mono','Courier New',monospace;font-size:12px;color:var(--heading);font-weight:700}
   .incident-age{font-size:11px;color:var(--muted);margin-top:2px}
   .root-preview{color:var(--muted);font-size:12px}
+  .status-cell{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+  .status-cell .assignee{font-size:10px;color:var(--muted)}
 
-  .act-btn{padding:5px 11px;border-radius:5px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:11px;font-weight:600;font-family:inherit}
-  .act-btn:hover{background:var(--green-bg);color:var(--green);border-color:#a7f3d0}
   .primary-btn{padding:8px 18px;border-radius:7px;border:none;background:var(--brand);color:#fff;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit}
   .primary-btn:hover{background:#0082e0}
-  .ghost-btn{padding:8px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit}
+  .ghost-btn{padding:7px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-size:12.5px;font-weight:500;font-family:inherit}
   .ghost-btn:hover{background:var(--surface)}
 
   .empty{text-align:center;padding:3.5rem;color:var(--muted);font-size:14px}
@@ -160,6 +183,7 @@
   <div class="kpi-row">
     <div class="kpi"><div class="kpi-label">Total incidents</div><div class="kpi-value blue" id="k-total">–</div><div class="kpi-sub">All time</div></div>
     <div class="kpi"><div class="kpi-label">Open</div><div class="kpi-value red" id="k-open">–</div><div class="kpi-sub">Needs attention</div></div>
+    <div class="kpi"><div class="kpi-label">In progress</div><div class="kpi-value amber" id="k-inprogress">–</div><div class="kpi-sub">Being worked</div></div>
     <div class="kpi"><div class="kpi-label">Resolved</div><div class="kpi-value green" id="k-resolved">–</div><div class="kpi-sub">Fixed</div></div>
     <div class="kpi"><div class="kpi-label">Partners affected</div><div class="kpi-value" id="k-partners">–</div><div class="kpi-sub">Paycor · UKG · OnShift</div></div>
     <div class="kpi"><div class="kpi-label">Journeys affected</div><div class="kpi-value amber" id="k-journeys">–</div><div class="kpi-sub">Unique flows impacted</div></div>
@@ -191,7 +215,7 @@
       <select id="f-j" onchange="applyFiltersAndRender()"><option value="">All journeys</option><option>Enrollment</option><option>Login</option><option>MFA</option><option>AccountLinking</option><option>Transaction</option><option>AddInstruments</option><option>FundsNotAvailable</option><option>Payroll</option><option>Webhook</option><option>BackgroundJob</option></select>
       <select id="f-e" onchange="applyFiltersAndRender()"><option value="">All error types</option><option value="payload_issue">Payload issue</option><option value="internal_api_failure">Internal API failure</option><option value="data_inconsistency">Data inconsistency</option><option value="configuration_issue">Configuration issue</option><option value="expected_behavior">Expected behavior</option></select>
       <select id="f-s" onchange="applyFiltersAndRender()"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
-      <select id="f-st" onchange="applyFiltersAndRender()"><option value="">All statuses</option><option value="open">Open</option><option value="resolved">Resolved</option></select>
+      <select id="f-st" onchange="applyFiltersAndRender()"><option value="">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select>
       <select id="f-t" onchange="applyFiltersAndRender()"><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="">All time</option></select>
       <button class="refresh-btn" onclick="loadIncidents()">Refresh</button>
     </div>
@@ -207,11 +231,10 @@
         <th style="width:100px">Affected User</th>
         <th style="width:130px">Journey</th>
         <th style="width:140px">Error type</th>
-        <th>Root cause</th>
-        <th style="width:88px">Status</th>
-        <th style="width:80px">Action</th>
+        <th>What's happening</th>
+        <th style="width:110px">Status</th>
       </tr></thead>
-      <tbody id="tbody"><tr><td colspan="10" class="loading">Loading incidents...</td></tr></tbody>
+      <tbody id="tbody"><tr><td colspan="9" class="loading">Loading incidents...</td></tr></tbody>
     </table>
   </div>
 </div>
@@ -222,6 +245,7 @@
 const API_URL = "https://f02ton0so6.execute-api.us-east-1.amazonaws.com/incidents";
 
 let allIncidents = [];
+let expandedIds = new Set();
 
 const pc={Paycor:"b-paycor",UKG:"b-ukg",OnShift:"b-onshift"};
 const ec={payload_issue:"b-payload",internal_api_failure:"b-api",data_inconsistency:"b-data",configuration_issue:"b-config",expected_behavior:"b-expected"};
@@ -230,6 +254,9 @@ const sc={Critical:"sev-critical",High:"sev-high",Medium:"sev-medium",Low:"sev-l
 const so={Critical:0,High:1,Medium:2,Low:3};
 const dc={payload_issue:"#dc2626",internal_api_failure:"#d97706",data_inconsistency:"#c2410c",configuration_issue:"#7c3aed",expected_behavior:"#059669"};
 const dl={payload_issue:"Payload issue",internal_api_failure:"Internal API failure",data_inconsistency:"Data inconsistency",configuration_issue:"Config issue",expected_behavior:"Expected behavior"};
+const statusBadge={open:"b-open",in_progress:"b-inprogress",resolved:"b-resolved"};
+const statusLabel={open:"Open",in_progress:"In progress",resolved:"Resolved"};
+const confBadge={confirmed:{cls:"conf-confirmed",label:"Confirmed"},likely:{cls:"conf-likely",label:"Likely"},insufficient_data:{cls:"conf-insufficient",label:"Insufficient data"}};
 
 function ago(iso){
   if(!iso) return "";
@@ -240,9 +267,19 @@ function ago(iso){
   return Math.floor(s/86400)+"d ago";
 }
 
+function fmtDate(iso){
+  if(!iso) return "";
+  const d=new Date(iso);
+  return d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+
+function escapeHtml(str){
+  return (str||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 async function loadIncidents(){
   document.getElementById("error-banner").innerHTML = "";
-  document.getElementById("tbody").innerHTML = `<tr><td colspan="10" class="loading">Loading incidents...</td></tr>`;
+  document.getElementById("tbody").innerHTML = `<tr><td colspan="9" class="loading">Loading incidents...</td></tr>`;
 
   try{
     const res = await fetch(API_URL);
@@ -258,12 +295,17 @@ async function loadIncidents(){
             journey: item.UserJourney || "",
             et: item.ErrorType || "",
             sev: item.Severity || "Medium",
+            whatsHappening: item.WhatsHappening || "",
             rc: item.RootCause || "",
+            confidence: item.DiagnosisConfidence || "",
             fix: item.RecommendedFix || "",
             status: item.Status || "open",
             ts: item.CreatedAt || new Date().toISOString(),
             user: item.AffectedUserId || "",
-            corrId: item.CorrelationId || ""
+            corrId: item.CorrelationId || "",
+            notes: Array.isArray(item.EngineeringNotes) ? item.EngineeringNotes : [],
+            assignedTo: item.AssignedTo || "",
+            resolvedAt: item.ResolvedAt || ""
         }));
 
     applyFiltersAndRender();
@@ -271,38 +313,83 @@ async function loadIncidents(){
     document.getElementById("error-banner").innerHTML =
       `<div class="error-banner">Could not load incidents from the API: ${err.message}</div>`;
     document.getElementById("tbody").innerHTML =
-      `<tr><td colspan="10" class="empty">No data available.</td></tr>`;
+      `<tr><td colspan="9" class="empty">No data available.</td></tr>`;
   }
 }
 
-async function resolve(id){
-  const i=allIncidents.find(x=>x.id===id);
-  if(!i) return;
-  const newStatus=i.status==="open"?"resolved":"open";
+/// Sends a partial update to the API Lambda. Only the engineer-owned fields
+/// (Status, Notes, AssignedTo) are ever sent from here.
+async function updateIncident(id, payload){
   try{
-    const res=await fetch(API_URL.replace("/incidents","/incidents"),{
+    const res = await fetch(API_URL,{
       method:"PUT",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({IncidentId:id,Status:newStatus})
+      body:JSON.stringify({IncidentId:id, ...payload})
     });
-    if(res.ok){
-      i.status=newStatus;
-      applyFiltersAndRender();
-    }else{
-      console.error("Failed to update:",await res.text());
+    if(!res.ok){
+      console.error("Failed to update incident:", await res.text());
+      return false;
     }
+    return true;
   }catch(err){
-    console.error("Error updating incident:",err);
+    console.error("Error updating incident:", err);
+    return false;
+  }
+}
+
+async function changeStatus(id, newStatus){
+  const i=allIncidents.find(x=>x.id===id);
+  if(!i) return;
+  const prevStatus=i.status;
+  const ok=await updateIncident(id,{Status:newStatus});
+  if(ok){
+    i.status=newStatus;
+    i.resolvedAt = newStatus==="resolved" ? new Date().toISOString() : "";
+    applyFiltersAndRender();
+  }else{
+    // Revert the dropdown visually if the call failed
+    const sel=document.getElementById("status-"+id);
+    if(sel) sel.value=prevStatus;
+  }
+}
+
+async function saveAssignedTo(id){
+  const input=document.getElementById("assign-"+id);
+  if(!input) return;
+  const val=input.value.trim();
+  const ok=await updateIncident(id,{AssignedTo:val});
+  if(ok){
+    const i=allIncidents.find(x=>x.id===id);
+    i.assignedTo=val;
+    applyFiltersAndRender();
+  }
+}
+
+async function addNote(id){
+  const ta=document.getElementById("note-"+id);
+  if(!ta) return;
+  const text=ta.value.trim();
+  if(!text) return;
+
+  const i=allIncidents.find(x=>x.id===id);
+  const assignInput=document.getElementById("assign-"+id);
+  const assignedTo=assignInput ? assignInput.value.trim() : "";
+
+  const payload={Notes:text};
+  if(assignedTo) payload.AssignedTo=assignedTo;
+
+  const ok=await updateIncident(id,payload);
+  if(ok){
+    i.notes.push({Timestamp:new Date().toISOString(), Note:text, By:assignedTo||i.assignedTo});
+    if(assignedTo) i.assignedTo=assignedTo;
+    applyFiltersAndRender();
   }
 }
 
 function toggle(id){
-  const r=document.getElementById("d-"+id);
-  const row=document.getElementById("r-"+id);
-  if(!r) return;
-  const h=r.classList.contains("hidden");
-  r.classList.toggle("hidden",!h);
-  row.classList.toggle("expanded",h);
+  if(expandedIds.has(id)) expandedIds.delete(id);
+  else expandedIds.add(id);
+  applyFiltersAndRender();
 }
 
 function charts(list){
@@ -344,6 +431,68 @@ function charts(list){
     </div>`).join("");
 }
 
+function renderDetail(i){
+  const conf = confBadge[i.confidence];
+  const confHtml = conf ? `<span class="conf-badge ${conf.cls}">${conf.label}</span>` : "";
+  const rcClass = i.confidence==="insufficient_data" ? "rc-unknown" : "";
+
+  const notesHtml = i.notes.length
+    ? i.notes.map(n=>`
+        <div class="note-item">
+          <div class="note-meta">${fmtDate(n.Timestamp)}${n.By?" · "+escapeHtml(n.By):""}</div>
+          <div class="note-text">${escapeHtml(n.Note)}</div>
+        </div>`).join("")
+    : `<div class="note-empty">No call notes yet.</div>`;
+
+  return `
+      <tr class="det-row ${expandedIds.has(i.id)?"":"hidden"}" id="d-${i.id}">
+        <td colspan="9">
+          <div class="det-inner">
+            <div class="det-section" style="grid-column:1/-1"><label>What's happening</label><p>${i.whatsHappening||"—"}</p></div>
+            <div class="det-section"><label>Root cause ${confHtml}</label><p class="${rcClass}">${i.rc||"—"}</p></div>
+            <div class="det-section"><label>Recommended fix</label><p>${i.fix||"—"}</p></div>
+            <div class="det-section"><label>Correlation ID</label><p>${i.corrId||"N/A"}</p></div>
+            <div class="det-section"><label>Affected User</label><p>${i.user||"Unknown"}</p></div>
+
+            <div class="case-panel">
+              <div class="case-panel-title">Case management</div>
+
+              <div class="case-row">
+                <div class="case-field">
+                  <label>Status</label>
+                  <select id="status-${i.id}" onchange="changeStatus('${i.id}', this.value)">
+                    <option value="open" ${i.status==="open"?"selected":""}>Open</option>
+                    <option value="in_progress" ${i.status==="in_progress"?"selected":""}>In progress</option>
+                    <option value="resolved" ${i.status==="resolved"?"selected":""}>Resolved</option>
+                  </select>
+                </div>
+                <div class="case-field">
+                  <label>Assigned to</label>
+                  <div class="assign-row">
+                    <input type="text" id="assign-${i.id}" value="${escapeHtml(i.assignedTo)}" placeholder="Engineer name">
+                    <button class="ghost-btn" onclick="saveAssignedTo('${i.id}')">Save</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="case-field" style="margin-bottom:14px">
+                <label>Call notes</label>
+                <div class="notes-list">${notesHtml}</div>
+              </div>
+
+              <div class="case-field">
+                <label>Add a note</label>
+                <div class="note-add">
+                  <textarea id="note-${i.id}" placeholder="e.g. Advised customer their debit card expired and needs to be renewed before retrying the transfer. Will call back once updated."></textarea>
+                  <button class="primary-btn" onclick="addNote('${i.id}')">Add note</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>`;
+}
+
 function applyFiltersAndRender(){
   const fp=document.getElementById("f-p").value;
   const fj=document.getElementById("f-j").value;
@@ -365,10 +514,10 @@ function applyFiltersAndRender(){
 
   const tbody=document.getElementById("tbody");
   if(!filtered.length){
-    tbody.innerHTML=`<tr><td colspan="10" class="empty">No incidents match the selected filters.</td></tr>`;
+    tbody.innerHTML=`<tr><td colspan="9" class="empty">No incidents match the selected filters.</td></tr>`;
   } else {
     tbody.innerHTML=filtered.map(i=>`
-      <tr class="inc-row" id="r-${i.id}" onclick="toggle('${i.id}')">
+      <tr class="inc-row ${expandedIds.has(i.id)?"expanded":""}" id="r-${i.id}" onclick="toggle('${i.id}')">
         <td><span class="expand">▶</span></td>
         <td><div class="incident-id">${i.id}</div><div class="incident-age">${ago(i.ts)}</div></td>
         <td><span class="sev-badge ${sc[i.sev]||''}"><span class="dot2"></span>${i.sev}</span></td>
@@ -376,31 +525,23 @@ function applyFiltersAndRender(){
         <td><span class="badge b-user">${i.user||"Unknown"}</span></td>
         <td>${i.journey}</td>
         <td><span class="badge ${ec[i.et]||''}">${el[i.et]||i.et}</span></td>
-        <td class="root-preview">${i.rc.substring(0,88)}${i.rc.length>88?"…":""}</td>
-        <td><span class="badge ${i.status==="open"?"b-open":"b-resolved"}">${i.status}</span></td>
-        <td onclick="event.stopPropagation()"><button class="act-btn" onclick="resolve('${i.id}')">${i.status==="open"?"Resolve":"Reopen"}</button></td>
-      </tr>
-      <tr class="det-row hidden" id="d-${i.id}">
-        <td colspan="10">
-          <div class="det-inner">
-            <div class="det-section"><label>Root cause</label><p>${i.rc}</p></div>
-            <div class="det-section"><label>Recommended fix</label><p>${i.fix}</p></div>
-            <div class="det-section"><label>Correlation ID</label><p>${i.corrId||"N/A"}</p></div>
-            <div class="det-section"><label>Affected User</label><p>${i.user||"Unknown"}</p></div>
-            <div class="det-actions">
-              <button class="primary-btn" onclick="resolve('${i.id}')">${i.status==="open"?"Mark as resolved":"Reopen incident"}</button>
-              <button class="ghost-btn" onclick="toggle('${i.id}')">Collapse</button>
-            </div>
+        <td class="root-preview">${i.whatsHappening.substring(0,88)}${i.whatsHappening.length>88?"…":""}</td>
+        <td>
+          <div class="status-cell">
+            <span class="badge ${statusBadge[i.status]||''}">${statusLabel[i.status]||i.status}</span>
+            ${i.assignedTo?`<span class="assignee">${escapeHtml(i.assignedTo)}</span>`:""}
           </div>
         </td>
-      </tr>`).join("");
+      </tr>
+      ${renderDetail(i)}`).join("");
   }
 
   document.getElementById("k-total").textContent=allIncidents.length;
   document.getElementById("k-open").textContent=allIncidents.filter(i=>i.status==="open").length;
+  document.getElementById("k-inprogress").textContent=allIncidents.filter(i=>i.status==="in_progress").length;
   document.getElementById("k-resolved").textContent=allIncidents.filter(i=>i.status==="resolved").length;
   document.getElementById("k-partners").textContent=new Set(allIncidents.map(i=>i.partner)).size;
-  document.getElementById("k-journeys").textContent=new Set(allIncidents.filter(i=>i.status==="open").map(i=>i.journey)).size;
+  document.getElementById("k-journeys").textContent=new Set(allIncidents.filter(i=>i.status!=="resolved").map(i=>i.journey)).size;
 
   charts(filtered);
 }
