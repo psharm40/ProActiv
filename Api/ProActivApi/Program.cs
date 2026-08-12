@@ -11,9 +11,12 @@ namespace ProActivApi;
 /// <summary>
 /// ProActiv — Dashboard API.
 ///
-/// A Lambda sitting behind API Gateway serving two endpoints:
+/// A Lambda behind API Gateway serving two endpoints:
 ///   GET  /incidents — returns all classified incidents as JSON
 ///   PUT  /incidents — updates an incident's status (open/resolved)
+///
+/// Handles DynamoDB pagination to ensure all records are returned
+/// regardless of table size.
 /// </summary>
 public class Function
 {
@@ -23,14 +26,13 @@ public class Function
     public async Task<APIGatewayProxyResponse> FunctionHandler(
         APIGatewayProxyRequest request, ILambdaContext context)
     {
-        context.Logger.LogInformation($"=== ProActiv API — {request.HttpMethod} {request.Path} ===");
+        // HTTP API v2 format may not populate HttpMethod — detect intent from body instead
+        var method = string.IsNullOrEmpty(request.HttpMethod) ? "GET" : request.HttpMethod.ToUpper();
 
-        // Route based on HTTP method
-        var method = request.HttpMethod?.ToUpper() ?? "GET";
-
-        // If HttpMethod is null (HTTP API v2 format), determine intent from body
         if (method == "GET" && !string.IsNullOrEmpty(request.Body))
             method = "PUT";
+
+        context.Logger.LogInformation($"=== ProActiv API — {method} ===");
 
         return method switch
         {
@@ -51,22 +53,32 @@ public class Function
     }
 
     /// <summary>
-    /// GET /incidents — returns all incidents from IncidentRecords as JSON.
+    /// GET /incidents — returns all incidents with full pagination support.
     /// </summary>
     private async Task<APIGatewayProxyResponse> HandleGet(ILambdaContext context)
     {
         try
         {
-            var scanResponse = await DbClient.ScanAsync(new ScanRequest
-            {
-                TableName = "IncidentRecords"
-            });
+            // Paginated scan to handle tables larger than 1MB
+            var allItems = new List<Dictionary<string, AttributeValue>>();
+            Dictionary<string, AttributeValue>? lastKey = null;
 
-            context.Logger.LogInformation($"Found {scanResponse.Items.Count} incidents.");
+            do
+            {
+                var scanResponse = await DbClient.ScanAsync(new ScanRequest
+                {
+                    TableName = "IncidentRecords",
+                    ExclusiveStartKey = lastKey
+                });
+                allItems.AddRange(scanResponse.Items);
+                lastKey = scanResponse.LastEvaluatedKey;
+            } while (lastKey != null && lastKey.Count > 0);
+
+            context.Logger.LogInformation($"Found {allItems.Count} incidents.");
 
             var incidents = new List<Dictionary<string, string>>();
 
-            foreach (var item in scanResponse.Items)
+            foreach (var item in allItems)
             {
                 var incident = new Dictionary<string, string>();
                 foreach (var kvp in item)
@@ -127,7 +139,6 @@ public class Function
                 };
             }
 
-            // Validate status value
             if (newStatus != "open" && newStatus != "resolved")
             {
                 return new APIGatewayProxyResponse

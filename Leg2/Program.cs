@@ -18,17 +18,16 @@ namespace SentinelLearning;
 /// ProActiv — Leg 2: AI Reasoning &amp; Validation.
 ///
 /// This Lambda is triggered automatically by a DynamoDB Stream whenever Leg 1
-/// (Mariam's log detection Lambda) writes a new raw error record to
-/// ProActiv-BedrockPayloads.
+/// writes a new raw error record to ProActiv-BedrockPayloads.
 ///
 /// Pipeline for each incoming record:
 ///   1a. Error indicator check — skip logs with no error signals
 ///   1b. Journey keyword check — skip logs that don't match known user journeys
-///   2.  Classify     — send the log to Claude Haiku via Amazon Bedrock for diagnosis
-///   3.  Validate     — reject any AI output that doesn't match our approved value sets
-///   4.  Deduplicate  — skip if an identical incident was already created within the last hour
+///   2.  Classify     — send the log to Claude Haiku via Amazon Bedrock
+///   3.  Validate     — reject any AI output that doesn't match approved value sets
+///   4.  Deduplicate  — skip if same partner/journey/errorType was created within the last hour
 ///   5.  Save         — write the classified incident to IncidentRecords
-///   6.  Alert        — notify the team via Gchat and email, but only for Critical/High severity
+///   6.  Alert        — notify the team via Gchat and email for Critical/High severity only
 /// </summary>
 public class Function
 {
@@ -43,15 +42,13 @@ public class Function
     // Google Chat webhook for the ProActiv Alerts space.
     private const string GCHAT_WEBHOOK = "https://chat.googleapis.com/v1/spaces/AAQAdrG3qdA/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=nu_ClKci8o5QnLhjpxZjsz8kFnMT7ppyIsycdc2AIgw";
 
-    // Email alert recipient/sender — a distribution list under the verified mymonow.com SES domain.
+    // Email alert recipient/sender — under the verified mymonow.com SES domain.
     private const string ALERT_TO_EMAIL = "proactiv-alerts@mymonow.com";
     private const string ALERT_FROM_EMAIL = "proactiv-alerts@mymonow.com";
 
     /// <summary>
     /// Error-level indicators checked before journey keywords.
-    /// If a log contains none of these, it's likely a normal INFO-level request
-    /// that happens to mention a journey keyword like "Login" — not an actual error.
-    /// This first-stage check prevents unnecessary Bedrock API calls on healthy logs.
+    /// Prevents unnecessary Bedrock API calls on healthy INFO-level logs.
     /// </summary>
     private static readonly string[] ErrorIndicators = new[]
     {
@@ -61,13 +58,7 @@ public class Function
 
     /// <summary>
     /// Pre-filter keyword map (second-stage check).
-    ///
-    /// After confirming the log contains an error indicator, we check whether it
-    /// also contains keywords associated with a known user journey. If it matches
-    /// none — for example, a generic infrastructure error — it is skipped entirely.
-    ///
-    /// This two-stage approach keeps AI usage (and cost) scoped to logs that are
-    /// both genuinely error-level AND relevant to a known partner integration flow.
+    /// After confirming error indicators, checks for known user journey keywords.
     /// </summary>
     private static readonly Dictionary<string, string[]> JourneyKeywords = new()
     {
@@ -84,12 +75,7 @@ public class Function
     };
 
     /// <summary>
-    /// Entry point invoked by AWS Lambda when the DynamoDB Stream on
-    /// ProActiv-BedrockPayloads receives a new record.
-    ///
-    /// A single invocation may contain a batch of records (see BatchSize in the
-    /// CloudFormation EventSourceMapping), so we loop through and process each
-    /// one independently — a failure on one record does not stop the others.
+    /// Entry point invoked by AWS Lambda via the DynamoDB Stream on ProActiv-BedrockPayloads.
     /// </summary>
     public async Task FunctionHandler(DynamoDBEvent dynamoEvent, ILambdaContext context)
     {
@@ -98,8 +84,6 @@ public class Function
 
         foreach (var record in dynamoEvent.Records)
         {
-            // Only new inserts matter — Leg 1 doesn't update or delete existing records,
-            // but we defend against it anyway in case that ever changes.
             if (record.EventName != "INSERT")
             {
                 context.Logger.LogInformation($"Skipping {record.EventName} event — only processing INSERT events.");
@@ -117,8 +101,6 @@ public class Function
             var recordId = newImage["id"].S;
             context.Logger.LogInformation($"Processing record: {recordId}");
 
-            // Leg 1 stores its structured error data as a JSON string inside the
-            // "payload" attribute. Unpack it here.
             string payloadJson = newImage["payload"].S;
             JsonDocument payloadDoc;
             try
@@ -137,8 +119,6 @@ public class Function
             if (payloadRoot.TryGetProperty("errorMessage", out var errorMsgEl))
                 errorMessage = errorMsgEl.GetString() ?? "";
 
-            // Leg 1 optionally attaches surrounding log lines (context before/after
-            // the error) to help the AI reason about what led up to the failure.
             string contextLogs = "";
             if (payloadRoot.TryGetProperty("context", out var contextEl))
             {
@@ -155,15 +135,8 @@ public class Function
                 ? errorMessage
                 : $"{errorMessage}\n\nSurrounding context:\n{contextLogs}";
 
-            // ── CORRELATION ID & AFFECTED USER ──
-            // Leg 1 extracts the CorrelationId from the error log, queries CloudWatch
-            // for related logs sharing that CorrelationId, and searches them for an
-            // explicitly named user identifier (EmployeeID, UserID, etc.).
-            // Leg 2 simply reads these fields and passes them through to the incident
-            // record — no guessing, no inference, purely deterministic from the logs.
             // Extract CorrelationId directly from the log text.
             // Log format: timestamp|environment|CorrelationId|otherGUID||level|service|message
-            // The CorrelationId is the third pipe-delimited field and follows a GUID pattern.
             string correlationId = "";
             try
             {
@@ -175,17 +148,15 @@ public class Function
                         correlationId = candidate;
                 }
             }
-            catch { /* If parsing fails, leave correlationId empty */ }
+            catch { }
 
             // AffectedUserId requires a CloudWatch lookup by CorrelationId — not yet implemented.
-            // For now, engineers can use the CorrelationId to trace related logs manually.
+            // Engineers can use the CorrelationId to trace related logs manually.
             string affectedUserId = "";
 
             context.Logger.LogInformation($"Error message preview: {errorMessage[..Math.Min(100, errorMessage.Length)]}");
             if (!string.IsNullOrEmpty(correlationId))
                 context.Logger.LogInformation($"CorrelationId: {correlationId}");
-            if (!string.IsNullOrEmpty(affectedUserId))
-                context.Logger.LogInformation($"AffectedUserId: {affectedUserId}");
 
             var result = await ClassifyAndSave(fullLog, correlationId, affectedUserId, context);
 
@@ -193,8 +164,6 @@ public class Function
             {
                 context.Logger.LogInformation($"Classified: {result["IncidentId"]} | {result["Partner"]} | {result["UserJourney"]} | {result["ErrorType"]} | {result["Severity"]}");
 
-                // Mark the raw record as processed so a future re-run of this
-                // Lambda (or a retry) doesn't classify the same error twice.
                 await DbClient.UpdateItemAsync(new UpdateItemRequest
                 {
                     TableName = "ProActiv-BedrockPayloads",
@@ -214,10 +183,6 @@ public class Function
             }
             else
             {
-                // Null means one of: pre-filter rejected it, Bedrock call failed,
-                // JSON parsing failed, validation failed, or dedup caught it.
-                // In all cases the raw record is intentionally left unprocessed
-                // so it can be inspected or retried later.
                 context.Logger.LogWarning($"Record {recordId} could not be classified, was filtered out, deduplicated, or failed validation.");
             }
         }
@@ -226,12 +191,7 @@ public class Function
     }
 
     /// <summary>
-    /// Runs a single log through the full classification pipeline: pre-filter,
-    /// Bedrock classification, validation, deduplication, and (if it passes)
-    /// persistence and alerting.
-    ///
-    /// Returns the saved incident record, or null if the log was filtered out,
-    /// failed to classify, was deduplicated, or failed validation.
+    /// Full classification pipeline: pre-filter → classify → validate → dedup → save → alert.
     /// </summary>
     private async Task<Dictionary<string, string>?> ClassifyAndSave(
         string logText, string correlationId, string affectedUserId, ILambdaContext context)
@@ -292,23 +252,56 @@ public class Function
         ErrorType (the technical root cause category):
         - "payload_issue" — a required field is missing, null, or incorrectly formatted in the request payload
         - "internal_api_failure" — an internal service, API, or database threw an exception or timed out
-        - "data_inconsistency" — data exists in the system but is incomplete, missing, or mismatched (e.g. pay rate not set, account not found)
-        - "configuration_issue" — a system setting or configuration is missing or incorrect (e.g. pay period not configured, employer mapping missing)
-        - "expected_behavior" — the log describes the system correctly enforcing a security or business rule, not a defect (e.g. account lockout after repeated failed login attempts, rate limiting, expired sessions, intentional validation rejections). This is NOT a bug and does not need an engineering fix.
+        - "data_inconsistency" — data exists in the system but is incomplete, missing, or mismatched
+        - "configuration_issue" — a system setting or configuration is missing or incorrect
+        - "expected_behavior" — the system correctly enforcing a security or business rule, not a defect
 
         IMPORTANT — Distinguish real bugs from expected system behavior:
-        Some "errors" in the logs are not bugs — they are the system correctly enforcing security or business rules, working exactly as designed. Common examples: account lockouts after repeated failed login attempts (e.g. "User is locked", "failedLoginAttempts"), rate limiting, expired sessions, or intentional validation rejections.
-
-        If the log describes expected security or business rule behavior rather than a defect:
+        Some "errors" are not bugs — they are the system correctly enforcing security or business rules.
+        Examples: account lockouts after repeated failed login attempts ("User is locked", "failedLoginAttempts"),
+        rate limiting, expired sessions, or intentional validation rejections.
+        If the log describes expected behavior:
         - Set ErrorType to "expected_behavior"
         - Set Severity to "Low"
-        - RecommendedFix should clearly state that no code change is needed — this is intended system behavior, and the appropriate action is user-facing (e.g. "Direct the user to contact support to unlock their account" or "No action needed — system is working as designed")
+        - RecommendedFix should state no code change is needed
 
-        Severity (how critical is this incident to the business):
-        - "Critical" — directly impacts user funds, payments, or transactions failing. Immediate action required.
-        - "High" — enrollment, account linking, or authentication failures blocking users from accessing the platform.
-        - "Medium" — MFA timeouts, webhook failures, background job failures. Important but not immediately blocking.
-        - "Low" — minor configuration warnings, non-blocking validation issues, or expected system behavior with no immediate user impact requiring engineering action.
+        Severity (how critical is this incident):
+        - "Critical" — directly impacts user funds, payments, or transactions failing
+        - "High" — enrollment, account linking, or authentication failures blocking users
+        - "Medium" — MFA timeouts, webhook failures, background job failures
+        - "Low" — minor configuration warnings, non-blocking issues, or expected behavior
+
+        PAYACTIV-SPECIFIC CONTEXT — use this knowledge to give targeted, specific fixes:
+
+        Infrastructure:
+        - IAM role 'EC2InstanceWatcher' (assumed-role/EC2InstanceWatcher) runs on EC2 instances
+        - AWS Secrets Manager stores API credentials. Known secret: 'Staging/Mymo/PlugAPIundo'
+        - SQL Server at 54.162.1.143, Microsoft SQL Server 15.00.2000
+        - Staging API endpoint: stag-plug.mymonow.com
+        - Auth API QA endpoint: authapiqa.mymonow.com
+
+        Known services and their common failure patterns:
+        - HRISService.HRISClientConfiguration calls AWSSecretManager.GetAWSSecret to fetch credentials. When it fails, it's almost always because EC2InstanceWatcher lacks secretsmanager:GetSecretValue on a specific secret. The fix is to add that permission to the role policy scoped to the exact secret ARN: arn:aws:secretsmanager:us-east-1:153132497599:secret:[secret-name]
+        - UserService.SaveDeviceInfo calls stored procedure 'users.SaveClientMachineInfoWithUADId'. SQL error 8152 (String or binary data would be truncated) at line 100 means a column in the ClientMachine table is too narrow. The fix is ALTER TABLE to widen the specific column.
+        - TransactionService processes payments via PerceptClient. ResponseCode 3 means downstream bank transfer was rejected. Endpoint: /api/Transactions/History
+        - EnrollmentService / EnrollmentServiceV2.CreateUserV2 handles enrollment. Endpoint: /api/Enrollments/Create. Uses PerceptRepository.GetEmployeeByParams for employee lookup. EnrollmentFailureReason 'UserNotFound' means the employee was not found in the partner's HRIS system.
+        - InstrumentService serves /api/Instruments/InstrumentsAndTypes/Get for bank accounts and cards
+        - AuthService handles login at /api/Auth/token/create. HTTP 500 with 'User is locked' and 'failedLoginAttempts' is expected_behavior — account lockout, not a bug.
+
+        CloudWatch log format: timestamp|environment|CorrelationId|otherGUID||level|service|message
+
+        When writing RootCause — don't restate the error, explain WHY:
+        - BAD: "The API call failed with an error"
+        - GOOD: "EC2InstanceWatcher role is missing secretsmanager:GetSecretValue on Staging/Mymo/PlugAPIundo, preventing HRISService from fetching API credentials needed for enrollment"
+        - BAD: "String or binary data would be truncated"
+        - GOOD: "A column in the ClientMachine table (likely ClientIP or UserAgent) is too narrow for the concatenated value being inserted by users.SaveClientMachineInfoWithUADId at line 100"
+
+        When writing RecommendedFix — give the specific action, not generic advice:
+        - BAD: "Update the IAM policy to grant the missing permission"
+        - GOOD: "Run: aws iam put-role-policy to add secretsmanager:GetSecretValue for arn:aws:secretsmanager:us-east-1:153132497599:secret:Staging/Mymo/PlugAPIundo to the EC2InstanceWatcher role"
+        - BAD: "Investigate the database schema"
+        - GOOD: "Run: ALTER TABLE ClientMachine ALTER COLUMN ClientIP NVARCHAR(500) on SQL Server 54.162.1.143 to accommodate the longer concatenated IP values"
+        - If the log doesn't contain enough detail for a specific fix, say exactly what additional information is needed and where to find it
 
         OUTPUT FIELDS:
         - IncidentId: use exactly "{incidentId}"
@@ -316,8 +309,8 @@ public class Function
         - UserJourney: MUST be exactly one of the UserJourney values above
         - ErrorType: MUST be exactly one of the ErrorType values above
         - Severity: MUST be exactly one of: Critical, High, Medium, Low
-        - RootCause: one sentence explaining what went wrong in plain English
-        - RecommendedFix: one sentence telling an engineer exactly what to check or fix (or stating no fix is needed if expected_behavior)
+        - RootCause: one sentence explaining the specific technical root cause — use Payactiv context above
+        - RecommendedFix: the specific command, file, setting, or action needed — use Payactiv context above
         - Status: always exactly "open"
         - CreatedAt: use exactly "{createdAt}"
 
@@ -405,11 +398,10 @@ public class Function
         }
 
         // ── STEP 4: DEDUPLICATION CHECK ──
-        // Generate a fingerprint from the classification fields plus the first 200
-        // characters of the raw log text. This catches repeated occurrences of the
-        // exact same error while still allowing genuinely different errors that share
-        // the same Partner/Journey/ErrorType to be saved separately.
-        var fingerprint = $"{partner}|{journey}|{errorType}|{logText[..Math.Min(200, logText.Length)]}";
+        // Simple fingerprint: same partner + journey + errorType within one hour = duplicate.
+        // Different root causes sharing the same classification are treated as the same
+        // underlying issue, since the fix is the same regardless of which user triggered it.
+        var fingerprint = $"{partner}|{journey}|{errorType}";
         var fingerprintHash = Convert.ToBase64String(
             System.Security.Cryptography.SHA256.HashData(
                 Encoding.UTF8.GetBytes(fingerprint)))[..16];
@@ -440,10 +432,6 @@ public class Function
         }
 
         // ── STEP 5: SAVE ──
-        // Include CorrelationId and AffectedUserId if provided by Leg 1.
-        // These fields are pass-through — Leg 2 does not guess or infer them,
-        // they come deterministically from the actual log data via Leg 1's
-        // CorrelationId lookup.
         var incidentRecord = new Dictionary<string, string>
         {
             { "IncidentId",     GetField("IncidentId") },
@@ -471,10 +459,6 @@ public class Function
         context.Logger.LogInformation("Saved successfully.");
 
         // ── STEP 6: ALERTING ──
-        // Only Critical/High severity incidents page the team. Because
-        // expected_behavior is always classified as Low severity, incidents
-        // like account lockouts are recorded for visibility in the dashboard
-        // but never fire a Gchat or email alert.
         if (severity == "Critical" || severity == "High")
         {
             context.Logger.LogInformation($"Sending alerts for {severity} severity incident...");
@@ -491,7 +475,6 @@ public class Function
 
     /// <summary>
     /// Posts a formatted incident summary to the ProActiv Alerts Google Chat space.
-    /// Now includes AffectedUserId if available.
     /// </summary>
     private async Task SendGchatAlert(Dictionary<string, string> record, ILambdaContext context)
     {
@@ -530,8 +513,7 @@ public class Function
     }
 
     /// <summary>
-    /// Sends a formatted incident summary email via Amazon SES to the
-    /// proactiv-alerts distribution list. Now includes AffectedUserId if available.
+    /// Sends a formatted incident summary email via Amazon SES.
     /// </summary>
     private async Task SendEmailAlert(Dictionary<string, string> record, ILambdaContext context)
     {
@@ -539,7 +521,7 @@ public class Function
         var severityLabel = record["Severity"] == "Critical" ? "🔴 CRITICAL" : "🟠 HIGH";
         var userLine = string.IsNullOrEmpty(record["AffectedUserId"])
             ? ""
-            : $"    Affected User:    {record["AffectedUserId"]}\n";
+            : $"        Affected User:    {record["AffectedUserId"]}\n";
 
         var subject = $"[ProActiv Alert] {severityLabel} — {record["UserJourney"]} incident detected ({record["Partner"]})";
 

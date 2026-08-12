@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProActivApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+58200dd401e8be7b0f6a2c666d94cdbb8c1c33b8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+30b9f54f42f78a6a6c8a521279a72ff7f2672f27")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProActivApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProActivApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
